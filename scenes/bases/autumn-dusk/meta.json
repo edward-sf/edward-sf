@@ -1,0 +1,9 @@
+{
+  "title": "The window seat — Autumn Dusk",
+  "desc": "A bearded programmer in a rust sweater types at a walnut desk at sunset while a tuxedo cat sleeps on a cognac armchair, birds glide past the mountain town, and steam rises from a mug.",
+  "steamEnabled": true,
+  "ambient": [
+    "birds",
+    "leaves"
+  ]
+}

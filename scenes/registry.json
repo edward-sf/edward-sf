@@ -1,0 +1,143 @@
+{
+  "defaults": {
+    "width": 1152,
+    "height": 576,
+    "viewBox": "0 0 1344 672",
+    "glassClipPath": "M60 226V199Q61 175 86 151Q144 99 279 72V226Z M296 226V70Q418 45 529 71V226Z M547 226V75Q658 102 705 151Q733 179 730 206V226Z M60 243H278V433H196Q197 429 211 426Q209 409 173 416L144 428Q135 434 123 434Q129 420 137 391L138 381Q106 387 99 415L91 428Q74 416 60 419Z M298 243H529V433H298Z M548 243H730V251L718 252L702 255L687 259L678 266L673 271L674 275L667 279L672 283L666 287L668 290L665 296L666 304L663 310L659 310L663 316L668 317L669 325L672 331L674 340L681 345L682 352L687 356L684 360L691 361L688 366L682 370L680 381L674 386L656 398L644 411L635 427L632 434H548Z M60 449H278V494H60Z M298 450H529V494H298Z M548 450H616L614 461Q577 449 548 463Z",
+    "glassScale": 0.7576099210822999,
+    "patches": {
+      "fingers": {
+        "x": 578,
+        "y": 376,
+        "width": 165,
+        "height": 66
+      },
+      "blink": {
+        "x": 585,
+        "y": 242,
+        "width": 10,
+        "height": 8
+      },
+      "cat": {
+        "x": 1071,
+        "y": 373,
+        "width": 109,
+        "height": 71
+      }
+    },
+    "monitorMatrix": "matrix(.29 -.035 0 .85 1049 387)",
+    "steamOrigin": {
+      "x": 1071,
+      "y": 544
+    },
+    "anchors": {
+      "windowArch": {
+        "x": 300,
+        "y": 52
+      },
+      "windowsill": {
+        "x": 185,
+        "y": 315
+      },
+      "shelf": {
+        "x": 1040,
+        "y": 170
+      },
+      "deskProp": {
+        "x": 865,
+        "y": 420
+      },
+      "catCorner": {
+        "x": 1040,
+        "y": 400
+      }
+    }
+  },
+  "scenes": [
+    {
+      "season": "spring",
+      "timeOfDay": "dawn",
+      "status": "draft"
+    },
+    {
+      "season": "spring",
+      "timeOfDay": "day",
+      "status": "draft"
+    },
+    {
+      "season": "spring",
+      "timeOfDay": "dusk",
+      "status": "draft"
+    },
+    {
+      "season": "spring",
+      "timeOfDay": "night",
+      "status": "draft"
+    },
+    {
+      "season": "summer",
+      "timeOfDay": "dawn",
+      "status": "draft"
+    },
+    {
+      "season": "summer",
+      "timeOfDay": "day",
+      "status": "draft"
+    },
+    {
+      "season": "summer",
+      "timeOfDay": "dusk",
+      "status": "draft"
+    },
+    {
+      "season": "summer",
+      "timeOfDay": "night",
+      "status": "draft"
+    },
+    {
+      "season": "autumn",
+      "timeOfDay": "dawn",
+      "status": "draft"
+    },
+    {
+      "season": "autumn",
+      "timeOfDay": "day",
+      "status": "draft"
+    },
+    {
+      "season": "autumn",
+      "timeOfDay": "dusk",
+      "status": "ready"
+    },
+    {
+      "season": "autumn",
+      "timeOfDay": "night",
+      "status": "ready"
+    },
+    {
+      "season": "winter",
+      "timeOfDay": "dawn",
+      "status": "draft"
+    },
+    {
+      "season": "winter",
+      "timeOfDay": "day",
+      "status": "draft"
+    },
+    {
+      "season": "winter",
+      "timeOfDay": "dusk",
+      "status": "draft"
+    },
+    {
+      "season": "winter",
+      "timeOfDay": "night",
+      "status": "draft"
+    }
+  ],
+  "holidays": [
+    "halloween",
+    "thanksgiving",
+    "christmas"
+  ]
+}
