@@ -99,4 +99,35 @@ describe("SVG compiler", () => {
       compileScene({ scenesDir: workDir, registry, season: "autumn", timeOfDay: "night", holiday: "halloween" })
     ).rejects.toThrow(/exceeds 600 KB budget/i);
   });
+
+  it("fails loudly on malformed meta.json, malformed overlay.json, and mismatched patch PNG dimensions", async () => {
+    // Malformed overlay.json must not be silently skipped
+    const badOverlayDir = await mkdtemp(path.join(tmpdir(), "desk-bad-overlay-"));
+    await cp(path.resolve("scenes"), badOverlayDir, { recursive: true });
+    await mkdir(path.join(badOverlayDir, "holidays/halloween"), { recursive: true });
+    await writeFile(path.join(badOverlayDir, "holidays/halloween/overlay.json"), "{ bad json", "utf8");
+    await expect(
+      buildAllScenes(badOverlayDir, path.join(badOverlayDir, "out"))
+    ).rejects.toThrow(/overlay\.json/i);
+
+    // Malformed meta.json must not be silently ignored
+    const badMetaDir = await mkdtemp(path.join(tmpdir(), "desk-bad-meta-"));
+    await cp(path.resolve("scenes"), badMetaDir, { recursive: true });
+    await writeFile(path.join(badMetaDir, "bases/autumn-dusk/meta.json"), "{ bad json", "utf8");
+    await expect(
+      buildAllScenes(badMetaDir, path.join(badMetaDir, "out"))
+    ).rejects.toThrow(/meta\.json/i);
+
+    // Mismatched patch PNG dimensions must fail loudly instead of silently stretching
+    const badPatchDir = await mkdtemp(path.join(tmpdir(), "desk-bad-patch-"));
+    await cp(path.resolve("scenes"), badPatchDir, { recursive: true });
+    const tinyPng = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64"
+    );
+    await writeFile(path.join(badPatchDir, "bases/autumn-dusk/fingers-1.png"), tinyPng);
+    await expect(
+      buildAllScenes(badPatchDir, path.join(badPatchDir, "out"))
+    ).rejects.toThrow(/dimensions mismatch|fingers-1\.png/i);
+  });
 });

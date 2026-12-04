@@ -49,29 +49,64 @@ function mimeForExt(filePath: string): string {
   throw new Error(`Unsupported raster asset format: ${filePath}`);
 }
 
-async function readBase64DataUri(filePath: string, missingLabel?: string): Promise<string> {
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function readPngDimensions(buf: Buffer, filePath: string): { width: number; height: number } {
+  if (buf.length < 24 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new Error(`Invalid PNG file: ${filePath}`);
+  }
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+  };
+}
+
+async function readBase64DataUri(
+  filePath: string,
+  missingLabel?: string,
+  expectedDimensions?: { width: number; height: number }
+): Promise<string> {
+  let buf: Buffer;
   try {
-    const buf = await readFile(filePath);
-    return `data:${mimeForExt(filePath)};base64,${buf.toString("base64")}`;
+    buf = await readFile(filePath);
   } catch (err) {
-    if (missingLabel) {
+    if (missingLabel && (err as NodeJS.ErrnoException)?.code === "ENOENT") {
       throw new Error(`Missing ${missingLabel}: ${filePath}`);
     }
     throw err;
   }
+
+  if (expectedDimensions) {
+    const actual = readPngDimensions(buf, filePath);
+    if (actual.width !== expectedDimensions.width || actual.height !== expectedDimensions.height) {
+      throw new Error(
+        `Patch dimensions mismatch for ${path.basename(filePath)} (${filePath}): PNG is ${actual.width}x${actual.height}, expected ${expectedDimensions.width}x${expectedDimensions.height}`
+      );
+    }
+  }
+
+  return `data:${mimeForExt(filePath)};base64,${buf.toString("base64")}`;
 }
 
 async function loadSceneMeta(sceneDir: string): Promise<SceneMeta> {
+  const metaPath = path.join(sceneDir, "meta.json");
   try {
-    return JSON.parse(await readFile(path.join(sceneDir, "meta.json"), "utf8")) as SceneMeta;
-  } catch {
-    return {};
+    return JSON.parse(await readFile(metaPath, "utf8")) as SceneMeta;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+      return {};
+    }
+    throw new Error(`Failed to load ${metaPath}: ${(err as Error).message}`);
   }
 }
 
 async function loadOverlay(scenesDir: string, holiday: Holiday): Promise<OverlayDef> {
   const overlayPath = path.join(scenesDir, "holidays", holiday, "overlay.json");
-  return JSON.parse(await readFile(overlayPath, "utf8")) as OverlayDef;
+  try {
+    return JSON.parse(await readFile(overlayPath, "utf8")) as OverlayDef;
+  } catch (err) {
+    throw new Error(`Failed to load ${overlayPath}: ${(err as Error).message}`);
+  }
 }
 
 async function discoverOverlays(scenesDir: string): Promise<Map<Holiday, OverlayDef>> {
@@ -80,8 +115,11 @@ async function discoverOverlays(scenesDir: string): Promise<Map<Holiday, Overlay
   let entries: string[];
   try {
     entries = (await readdir(holidaysDir)).sort();
-  } catch {
-    return result;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+      return result;
+    }
+    throw err;
   }
 
   for (const name of entries) {
@@ -89,8 +127,12 @@ async function discoverOverlays(scenesDir: string): Promise<Map<Holiday, Overlay
     try {
       const overlay = JSON.parse(await readFile(overlayPath, "utf8")) as OverlayDef;
       result.set(overlay.holiday, overlay);
-    } catch {
-      // Ignore directories without overlay.json (e.g., stub scaffolds)
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+        // Ignore directories without overlay.json (e.g., stub scaffolds)
+        continue;
+      }
+      throw new Error(`Failed to load ${overlayPath}: ${(err as Error).message}`);
     }
   }
   return result;
@@ -140,13 +182,13 @@ export async function compileScene(params: {
     catExhaleUri,
   ] = await Promise.all([
     readBase64DataUri(path.join(baseDir, "studio.webp"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "fingers-0.png"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "fingers-1.png"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "fingers-2.png"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "fingers-3.png"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "blink.png"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "cat-inhale.png"), `base asset (${baseKey})`),
-    readBase64DataUri(path.join(baseDir, "cat-exhale.png"), `base asset (${baseKey})`),
+    readBase64DataUri(path.join(baseDir, "fingers-0.png"), `base asset (${baseKey})`, patches.fingers),
+    readBase64DataUri(path.join(baseDir, "fingers-1.png"), `base asset (${baseKey})`, patches.fingers),
+    readBase64DataUri(path.join(baseDir, "fingers-2.png"), `base asset (${baseKey})`, patches.fingers),
+    readBase64DataUri(path.join(baseDir, "fingers-3.png"), `base asset (${baseKey})`, patches.fingers),
+    readBase64DataUri(path.join(baseDir, "blink.png"), `base asset (${baseKey})`, patches.blink),
+    readBase64DataUri(path.join(baseDir, "cat-inhale.png"), `base asset (${baseKey})`, patches.cat),
+    readBase64DataUri(path.join(baseDir, "cat-exhale.png"), `base asset (${baseKey})`, patches.cat),
   ]);
 
   const ambient = renderAmbientWindowLayer(meta.ambient ?? []);

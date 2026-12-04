@@ -3,7 +3,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { diffCropPatch, encodeBaseStudio } from "../scripts/slice-patches.js";
+import { diffCropPatch, diffCropPatchGroup, encodeBaseStudio } from "../scripts/slice-patches.js";
 
 describe("slice-patches workshop helper", () => {
   it("encodes base image to 1344x672 WebP and diff-crops a transparent PNG patch ignoring sub-threshold jitter (Review Focus #4)", async () => {
@@ -96,5 +96,65 @@ describe("slice-patches workshop helper", () => {
     await expect(
       diffCropPatch(basePath, basePath, path.join(dir, "empty.png"), { threshold: 16 })
     ).rejects.toThrow(/no differing pixels/i);
+  });
+
+  it("supports explicit shared crop rect and multi-pose union cropping so pose groups share identical dimensions", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "desk-slice-group-"));
+    const W = 100;
+    const H = 80;
+    const baseBuf = Buffer.alloc(W * H * 4);
+    const pose1Buf = Buffer.alloc(W * H * 4);
+    const pose2Buf = Buffer.alloc(W * H * 4);
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        baseBuf[i] = 40; baseBuf[i + 1] = 40; baseBuf[i + 2] = 40; baseBuf[i + 3] = 255;
+        pose1Buf[i] = 40; pose1Buf[i + 1] = 40; pose1Buf[i + 2] = 40; pose1Buf[i + 3] = 255;
+        pose2Buf[i] = 40; pose2Buf[i + 1] = 40; pose2Buf[i + 2] = 40; pose2Buf[i + 3] = 255;
+        if (x >= 20 && x < 30 && y >= 20 && y < 30) {
+          pose1Buf[i] = 200; pose1Buf[i + 1] = 80; pose1Buf[i + 2] = 80;
+        }
+        if (x >= 25 && x < 40 && y >= 22 && y < 35) {
+          pose2Buf[i] = 80; pose2Buf[i + 1] = 200; pose2Buf[i + 2] = 80;
+        }
+      }
+    }
+
+    const basePath = path.join(dir, "base.png");
+    const pose1Path = path.join(dir, "pose1.png");
+    const pose2Path = path.join(dir, "pose2.png");
+    await sharp(baseBuf, { raw: { width: W, height: H, channels: 4 } }).png().toFile(basePath);
+    await sharp(pose1Buf, { raw: { width: W, height: H, channels: 4 } }).png().toFile(pose1Path);
+    await sharp(pose2Buf, { raw: { width: W, height: H, channels: 4 } }).png().toFile(pose2Path);
+
+    const out1 = path.join(dir, "fingers-0.png");
+    const out2 = path.join(dir, "fingers-1.png");
+    const group = await diffCropPatchGroup(
+      basePath,
+      [
+        { poseImagePath: pose1Path, outputPngPath: out1 },
+        { poseImagePath: pose2Path, outputPngPath: out2 },
+      ],
+      { threshold: 16, padding: 2 }
+    );
+
+    // Union of (20..29, 20..29) and (25..39, 22..34) with padding 2 -> (18..41, 18..36) => w=24, h=19
+    expect(group.rect).toEqual({ x: 18, y: 18, width: 24, height: 19 });
+    expect(group.patches).toHaveLength(2);
+    const meta1 = await sharp(out1).metadata();
+    const meta2 = await sharp(out2).metadata();
+    expect({ width: meta1.width, height: meta1.height }).toEqual({ width: 24, height: 19 });
+    expect({ width: meta2.width, height: meta2.height }).toEqual({ width: 24, height: 19 });
+
+    // Explicit crop option forces exact rect on single-pose call
+    const explicitOut = path.join(dir, "explicit.png");
+    const explicit = await diffCropPatch(basePath, pose1Path, explicitOut, {
+      threshold: 16,
+      crop: { x: 15, y: 15, width: 30, height: 25 },
+    });
+    expect(explicit.rect).toEqual({ x: 15, y: 15, width: 30, height: 25 });
+    const explicitMeta = await sharp(explicitOut).metadata();
+    expect({ width: explicitMeta.width, height: explicitMeta.height }).toEqual({ width: 30, height: 25 });
   });
 });

@@ -44,11 +44,15 @@ function parseSceneKey(key: string): {
 }
 
 async function readSceneMeta(scenesDir: string, baseKey: string): Promise<SceneMeta> {
+  const metaPath = path.join(scenesDir, "bases", baseKey, "meta.json");
   try {
-    const raw = await readFile(path.join(scenesDir, "bases", baseKey, "meta.json"), "utf8");
+    const raw = await readFile(metaPath, "utf8");
     return JSON.parse(raw) as SceneMeta;
-  } catch {
-    return {};
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+      return {};
+    }
+    throw new Error(`Failed to load ${metaPath}: ${(err as Error).message}`);
   }
 }
 
@@ -99,19 +103,19 @@ function renderDebugOverlaySvg(geo: ResolvedDebugGeometry): string {
     .join("");
 
   return `<svg class="debug-overlay" viewBox="${escapeHtml(geo.viewBox)}" aria-hidden="true">
-  <g transform="scale(${geo.glassScale})">
+  <g data-layer="glass-scaled" transform="scale(${geo.glassScale})">
     <path d="${escapeHtml(geo.glassClipPath)}" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" />
-  </g>
+    <g transform="${escapeHtml(geo.monitorMatrix)}">
+      <rect x="-4" y="-4" width="128" height="72" fill="rgba(74,222,128,0.15)" stroke="#4ade80" stroke-width="3" />
+      <circle cx="0" cy="0" r="6" fill="#4ade80" />
+    </g>
+    <g>
+      <circle cx="${geo.steamOrigin.x}" cy="${geo.steamOrigin.y}" r="6" fill="#fb923c" stroke="#111827" stroke-width="2" />
+      <line x1="${geo.steamOrigin.x}" y1="${geo.steamOrigin.y}" x2="${geo.steamOrigin.x}" y2="${geo.steamOrigin.y - 48}" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="${geo.steamOrigin.x + 8}" y="${geo.steamOrigin.y - 8}" fill="#fdba74" font-size="12" font-family="ui-monospace, monospace">steam</text>
+    </g>
+  </g><!-- /glass-scaled -->
   ${patchSvg}
-  <g transform="${escapeHtml(geo.monitorMatrix)}">
-    <rect x="-4" y="-4" width="128" height="72" fill="rgba(74,222,128,0.15)" stroke="#4ade80" stroke-width="3" />
-    <circle cx="0" cy="0" r="6" fill="#4ade80" />
-  </g>
-  <g>
-    <circle cx="${geo.steamOrigin.x}" cy="${geo.steamOrigin.y}" r="6" fill="#fb923c" stroke="#111827" stroke-width="2" />
-    <line x1="${geo.steamOrigin.x}" y1="${geo.steamOrigin.y}" x2="${geo.steamOrigin.x}" y2="${geo.steamOrigin.y - 48}" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 3" />
-    <text x="${geo.steamOrigin.x + 8}" y="${geo.steamOrigin.y - 8}" fill="#fdba74" font-size="12" font-family="ui-monospace, monospace">steam</text>
-  </g>
   ${anchorSvg}
 </svg>`;
 }

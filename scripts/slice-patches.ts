@@ -8,11 +8,34 @@ export interface SlicePatchOptions {
   threshold?: number;
   padding?: number;
   roi?: Rect;
+  crop?: Rect;
 }
 
 export interface SlicedPatchResult {
   rect: Rect;
   pngPath: string;
+  changedPixels: number;
+}
+
+export interface PoseSliceInput {
+  poseImagePath: string;
+  outputPngPath: string;
+}
+
+export interface SlicedPatchGroupResult {
+  rect: Rect;
+  patches: SlicedPatchResult[];
+}
+
+interface ComputedDiff {
+  width: number;
+  height: number;
+  poseData: Buffer;
+  mask: Uint8Array;
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
   changedPixels: number;
 }
 
@@ -35,36 +58,25 @@ export async function encodeBaseStudio(
   };
 }
 
-export async function diffCropPatch(
+async function computePoseDiff(
+  base: { data: Buffer; width: number; height: number },
   baseImagePath: string,
   poseImagePath: string,
-  outputPngPath: string,
-  options: SlicePatchOptions = {}
-): Promise<SlicedPatchResult> {
-  const threshold = options.threshold ?? 18;
-  const padding = options.padding ?? 2;
+  threshold: number,
+  roi?: Rect
+): Promise<ComputedDiff> {
+  const pose = await sharp(poseImagePath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
 
-  if (!Number.isFinite(threshold) || threshold < 0) {
-    throw new Error(`Invalid diff threshold: ${threshold}`);
-  }
-  if (!Number.isFinite(padding) || padding < 0) {
-    throw new Error(`Invalid padding: ${padding}`);
-  }
-
-  const [base, pose] = await Promise.all([
-    sharp(baseImagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
-    sharp(poseImagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
-  ]);
-
-  const width = base.info.width;
-  const height = base.info.height;
+  const { width, height } = base;
   if (width !== pose.info.width || height !== pose.info.height) {
     throw new Error(
       `Image dimensions mismatch: base is ${width}x${height}, pose is ${pose.info.width}x${pose.info.height}`
     );
   }
 
-  const roi = options.roi;
   const startX = roi ? Math.max(0, Math.floor(roi.x)) : 0;
   const startY = roi ? Math.max(0, Math.floor(roi.y)) : 0;
   const endX = roi ? Math.min(width, Math.ceil(roi.x + roi.width)) : width;
@@ -102,25 +114,50 @@ export async function diffCropPatch(
     );
   }
 
-  const pad = Math.floor(padding);
-  const cropX = Math.max(0, minX - pad);
-  const cropY = Math.max(0, minY - pad);
-  const cropRight = Math.min(width, maxX + 1 + pad);
-  const cropBottom = Math.min(height, maxY + 1 + pad);
-  const cropWidth = cropRight - cropX;
-  const cropHeight = cropBottom - cropY;
+  return {
+    width,
+    height,
+    poseData: pose.data,
+    mask,
+    minX,
+    minY,
+    maxX,
+    maxY,
+    changedPixels,
+  };
+}
 
-  const outBuf = Buffer.alloc(cropWidth * cropHeight * 4);
-  for (let cy = 0; cy < cropHeight; cy++) {
-    const sy = cropY + cy;
-    for (let cx = 0; cx < cropWidth; cx++) {
-      const sx = cropX + cx;
-      const dstIdx = (cy * cropWidth + cx) * 4;
+function validateCropRect(crop: Rect, width: number, height: number): Rect {
+  const x = Math.floor(crop.x);
+  const y = Math.floor(crop.y);
+  const w = Math.floor(crop.width);
+  const h = Math.floor(crop.height);
+  if (w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > width || y + h > height) {
+    throw new Error(
+      `Invalid crop rect (${x},${y},${w},${h}) for image dimensions ${width}x${height}`
+    );
+  }
+  return { x, y, width: w, height: h };
+}
+
+async function writeCroppedPatch(
+  diff: ComputedDiff,
+  rect: Rect,
+  outputPngPath: string
+): Promise<SlicedPatchResult> {
+  const { width, poseData, mask, changedPixels } = diff;
+  const outBuf = Buffer.alloc(rect.width * rect.height * 4);
+
+  for (let cy = 0; cy < rect.height; cy++) {
+    const sy = rect.y + cy;
+    for (let cx = 0; cx < rect.width; cx++) {
+      const sx = rect.x + cx;
+      const dstIdx = (cy * rect.width + cx) * 4;
       if (mask[sy * width + sx] === 1) {
         const srcIdx = (sy * width + sx) * 4;
-        outBuf[dstIdx] = pose.data[srcIdx];
-        outBuf[dstIdx + 1] = pose.data[srcIdx + 1];
-        outBuf[dstIdx + 2] = pose.data[srcIdx + 2];
+        outBuf[dstIdx] = poseData[srcIdx];
+        outBuf[dstIdx + 1] = poseData[srcIdx + 1];
+        outBuf[dstIdx + 2] = poseData[srcIdx + 2];
         outBuf[dstIdx + 3] = 255;
       } else {
         outBuf[dstIdx] = 0;
@@ -133,16 +170,112 @@ export async function diffCropPatch(
 
   await mkdir(path.dirname(outputPngPath), { recursive: true });
   await sharp(outBuf, {
-    raw: { width: cropWidth, height: cropHeight, channels: 4 },
+    raw: { width: rect.width, height: rect.height, channels: 4 },
   })
     .png({ compressionLevel: 9 })
     .toFile(outputPngPath);
 
-  return {
-    rect: { x: cropX, y: cropY, width: cropWidth, height: cropHeight },
-    pngPath: outputPngPath,
-    changedPixels,
+  return { rect, pngPath: outputPngPath, changedPixels };
+}
+
+export async function diffCropPatch(
+  baseImagePath: string,
+  poseImagePath: string,
+  outputPngPath: string,
+  options: SlicePatchOptions = {}
+): Promise<SlicedPatchResult> {
+  const threshold = options.threshold ?? 18;
+  const padding = options.padding ?? 2;
+
+  if (!Number.isFinite(threshold) || threshold < 0) {
+    throw new Error(`Invalid diff threshold: ${threshold}`);
+  }
+  if (!Number.isFinite(padding) || padding < 0) {
+    throw new Error(`Invalid padding: ${padding}`);
+  }
+
+  const baseRaw = await sharp(baseImagePath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const diff = await computePoseDiff(
+    { data: baseRaw.data, width: baseRaw.info.width, height: baseRaw.info.height },
+    baseImagePath,
+    poseImagePath,
+    threshold,
+    options.roi
+  );
+
+  const rect = options.crop
+    ? validateCropRect(options.crop, diff.width, diff.height)
+    : (() => {
+        const pad = Math.floor(padding);
+        const cropX = Math.max(0, diff.minX - pad);
+        const cropY = Math.max(0, diff.minY - pad);
+        const cropRight = Math.min(diff.width, diff.maxX + 1 + pad);
+        const cropBottom = Math.min(diff.height, diff.maxY + 1 + pad);
+        return {
+          x: cropX,
+          y: cropY,
+          width: cropRight - cropX,
+          height: cropBottom - cropY,
+        };
+      })();
+
+  return writeCroppedPatch(diff, rect, outputPngPath);
+}
+
+export async function diffCropPatchGroup(
+  baseImagePath: string,
+  poses: PoseSliceInput[],
+  options: Omit<SlicePatchOptions, "crop"> = {}
+): Promise<SlicedPatchGroupResult> {
+  if (poses.length === 0) {
+    throw new Error("diffCropPatchGroup requires at least one pose");
+  }
+
+  const threshold = options.threshold ?? 18;
+  const padding = options.padding ?? 2;
+  if (!Number.isFinite(threshold) || threshold < 0) {
+    throw new Error(`Invalid diff threshold: ${threshold}`);
+  }
+  if (!Number.isFinite(padding) || padding < 0) {
+    throw new Error(`Invalid padding: ${padding}`);
+  }
+
+  const baseRaw = await sharp(baseImagePath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const base = { data: baseRaw.data, width: baseRaw.info.width, height: baseRaw.info.height };
+
+  const diffs = await Promise.all(
+    poses.map((p) => computePoseDiff(base, baseImagePath, p.poseImagePath, threshold, options.roi))
+  );
+
+  const minX = Math.min(...diffs.map((d) => d.minX));
+  const minY = Math.min(...diffs.map((d) => d.minY));
+  const maxX = Math.max(...diffs.map((d) => d.maxX));
+  const maxY = Math.max(...diffs.map((d) => d.maxY));
+
+  const pad = Math.floor(padding);
+  const cropX = Math.max(0, minX - pad);
+  const cropY = Math.max(0, minY - pad);
+  const cropRight = Math.min(base.width, maxX + 1 + pad);
+  const cropBottom = Math.min(base.height, maxY + 1 + pad);
+  const sharedRect: Rect = {
+    x: cropX,
+    y: cropY,
+    width: cropRight - cropX,
+    height: cropBottom - cropY,
   };
+
+  const patches = await Promise.all(
+    diffs.map((diff, i) => writeCroppedPatch(diff, sharedRect, poses[i].outputPngPath))
+  );
+
+  return { rect: sharedRect, patches };
 }
 
 function parseArgs(argv: string[]): Record<string, string> {
@@ -156,10 +289,10 @@ function parseArgs(argv: string[]): Record<string, string> {
   return args;
 }
 
-function parseRoi(raw: string): Rect {
+function parseRectFlag(flagName: string, raw: string): Rect {
   const parts = raw.split(",").map((s) => Number(s.trim()));
   if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
-    throw new Error(`Invalid --roi value "${raw}": expected x,y,w,h`);
+    throw new Error(`Invalid --${flagName} value "${raw}": expected x,y,w,h`);
   }
   const [x, y, width, height] = parts;
   return { x, y, width, height };
@@ -176,10 +309,30 @@ async function runCli(): Promise<void> {
     return;
   }
 
+  if (args.base && args.poses && args.outs) {
+    const poseList = args.poses.split(",").map((s) => s.trim()).filter(Boolean);
+    const outList = args.outs.split(",").map((s) => s.trim()).filter(Boolean);
+    if (poseList.length === 0 || poseList.length !== outList.length) {
+      throw new Error("--poses and --outs must have the same number of comma-separated paths");
+    }
+    const result = await diffCropPatchGroup(
+      args.base,
+      poseList.map((poseImagePath, i) => ({ poseImagePath, outputPngPath: outList[i] })),
+      {
+        threshold: args.threshold !== undefined ? Number(args.threshold) : undefined,
+        padding: args.padding !== undefined ? Number(args.padding) : undefined,
+        roi: args.roi ? parseRectFlag("roi", args.roi) : undefined,
+      }
+    );
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
   if (!args.base || !args.pose || !args.out) {
     console.error(
       "Usage:\n" +
-        "  npm run slice-patches -- --base <base.png> --pose <pose.png> --out <patch.png> [--threshold 18] [--padding 2] [--roi x,y,w,h]\n" +
+        "  npm run slice-patches -- --base <base.png> --pose <pose.png> --out <patch.png> [--threshold 18] [--padding 2] [--roi x,y,w,h] [--crop x,y,w,h]\n" +
+        "  npm run slice-patches -- --base <base.png> --poses <p0.png,p1.png,...> --outs <o0.png,o1.png,...> [--threshold 18] [--padding 2] [--roi x,y,w,h]\n" +
         "  npm run slice-patches -- --encode-base <raw.png> --out <studio.webp> [--width 1344] [--height 672]"
     );
     process.exit(1);
@@ -188,7 +341,8 @@ async function runCli(): Promise<void> {
   const options: SlicePatchOptions = {
     threshold: args.threshold !== undefined ? Number(args.threshold) : undefined,
     padding: args.padding !== undefined ? Number(args.padding) : undefined,
-    roi: args.roi ? parseRoi(args.roi) : undefined,
+    roi: args.roi ? parseRectFlag("roi", args.roi) : undefined,
+    crop: args.crop ? parseRectFlag("crop", args.crop) : undefined,
   };
   const result = await diffCropPatch(args.base, args.pose, args.out, options);
   console.log(JSON.stringify(result, null, 2));
