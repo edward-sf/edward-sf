@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "edward-desk-scene",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-04",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./dist/scenes",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}
