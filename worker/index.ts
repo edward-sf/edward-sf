@@ -18,8 +18,42 @@ export type Env = Cloudflare.Env;
 
 const SVG_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=30";
 const ISO_TIMESTAMP_RE =
-  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+  /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2}))?$/;
 const SAFE_SVG_FILE_RE = /^[a-z0-9-]+\.svg$/;
+
+function parseIsoTimestamp(raw: string): Date | null {
+  const m = ISO_TIMESTAMP_RE.exec(raw);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const calendarCheck = new Date(Date.UTC(year, month - 1, day));
+  if (
+    calendarCheck.getUTCFullYear() !== year ||
+    calendarCheck.getUTCMonth() + 1 !== month ||
+    calendarCheck.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  if (m[4] !== undefined) {
+    const hour = Number(m[4]);
+    const minute = Number(m[5]);
+    const second = m[6] !== undefined ? Number(m[6]) : 0;
+    if (hour > 23 || minute > 59 || second > 59) return null;
+    const tz = m[7];
+    if (tz !== "Z") {
+      const clean = tz.replace(":", "");
+      const offH = Number(clean.slice(1, 3));
+      const offM = Number(clean.slice(3, 5));
+      if (offH > 23 || offM > 59) return null;
+    }
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  return new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+}
 
 interface ResolvedQuery {
   pacific: PacificDateTime;
@@ -46,12 +80,12 @@ function parseQueryOverrides(searchParams: URLSearchParams): QueryParseResult {
   let targetDate = new Date();
   if (atRaw !== null) {
     const trimmed = atRaw.trim();
-    if (!ISO_TIMESTAMP_RE.test(trimmed)) {
-      return { ok: false, error: `Invalid "at" timestamp: expected ISO-8601 format` };
-    }
-    const parsed = new Date(trimmed);
-    if (Number.isNaN(parsed.getTime())) {
-      return { ok: false, error: `Invalid "at" timestamp: unparseable date` };
+    const parsed = parseIsoTimestamp(trimmed);
+    if (!parsed) {
+      return {
+        ok: false,
+        error: `Invalid "at" timestamp: expected valid calendar ISO-8601 date or timestamp with timezone offset`,
+      };
     }
     targetDate = parsed;
   }
@@ -145,12 +179,14 @@ function logRequest(fields: {
 
 async function fetchManifest(env: Env): Promise<Manifest | null> {
   const res = await env.ASSETS.fetch(new Request("https://assets.local/manifest.json"));
-  if (!res.ok) return null;
+  if (!res.ok) {
+    await res.body?.cancel();
+    return null;
+  }
   return (await res.json()) as Manifest;
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const route = url.pathname;
     const method = request.method;
@@ -321,5 +357,28 @@ export default {
 
     logRequest({ route, method, idealKey: null, resolvedKey: null, fallback: null, status: 404 });
     return jsonResponse({ error: "Not Found" }, 404);
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    try {
+      return await handleRequest(request, env);
+    } catch (err) {
+      let route = "/";
+      try {
+        route = new URL(request.url).pathname;
+      } catch {
+        // Fallback if request URL is malformed
+      }
+      console.error(
+        JSON.stringify({
+          route,
+          method: request.method,
+          error: err instanceof Error ? err.message : String(err),
+          status: 500,
+        })
+      );
+      return jsonResponse({ error: "Internal Server Error" }, 500);
+    }
   },
-};
+} satisfies ExportedHandler<Env>;

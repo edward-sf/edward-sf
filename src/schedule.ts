@@ -88,6 +88,9 @@ export function resolveHoliday(year: number, month: number, day: number): Holida
   if (month === 10 && day >= 24 && day <= 31) return "halloween";
   if (month === 12 && day >= 12 && day <= 26) return "christmas";
 
+  // Note: When Nov 1 is Friday (e.g., 2024, 2030), Thanksgiving Sunday falls on Dec 1
+  // (meteorological winter), yielding idealKey "winter-*-thanksgiving". Include "winter"
+  // in thanksgiving/overlay.json `seasons` if Dec 1 should display the Thanksgiving overlay.
   const targetMs = Date.UTC(year, month - 1, day, 12, 0, 0);
   const thanksgivingMs = getThanksgivingUtcMs(year);
   const threeDaysMs = 3 * 24 * 60 * 60 * 1000;

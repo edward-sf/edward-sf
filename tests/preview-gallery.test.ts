@@ -28,6 +28,8 @@ describe("generatePreviewGallery", () => {
     expect(html).toContain("data-toggle=\"debug\"");
     expect(html).toContain("data-toggle=\"reduced-motion\"");
     expect(html).toContain("data-filter=\"holiday\"");
+    expect(html).not.toContain('loading="lazy"');
+    expect(html).toContain('addEventListener("load"');
     // Ensure preview HTML is NOT inside scenesOutDir (which gets deployed to Cloudflare ASSETS)
     await expect(stat(path.join(scenesOutDir, "index.html"))).rejects.toThrow();
   });

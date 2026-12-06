@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildAllScenes, compileScene, MAX_SVG_BYTES } from "../src/compiler.js";
@@ -129,5 +129,43 @@ describe("SVG compiler", () => {
     await expect(
       buildAllScenes(badPatchDir, path.join(badPatchDir, "out"))
     ).rejects.toThrow(/dimensions mismatch|fingers-1\.png/i);
+  });
+
+  it("wraps CSS in CDATA, rejects invalid overlay anchors cleanly, and prunes stale SVGs from outDir", async () => {
+    const outDir = await mkdtemp(path.join(tmpdir(), "desk-prune-"));
+    const stalePath = path.join(outDir, "stale-scene.svg");
+    await writeFile(stalePath, "<svg/>", "utf8");
+
+    await buildAllScenes(path.resolve("scenes"), outDir);
+    await expect(stat(stalePath)).rejects.toThrow();
+
+    const duskSvg = await readFile(path.join(outDir, "autumn-dusk.svg"), "utf8");
+    expect(duskSvg).toContain("<style>\n/*<![CDATA[*/");
+    expect(duskSvg).toContain("/*]]>*/\n</style>");
+
+    // Invalid anchor name should throw an actionable error instead of raw TypeError
+    const workDir = await mkdtemp(path.join(tmpdir(), "desk-bad-anchor-"));
+    await cp(path.resolve("scenes"), workDir, { recursive: true });
+    const holidayDir = path.join(workDir, "holidays/halloween");
+    await mkdir(path.join(holidayDir, "assets"), { recursive: true });
+    const tinyPng = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64"
+    );
+    await writeFile(path.join(holidayDir, "assets/prop.png"), tinyPng);
+    await writeFile(
+      path.join(holidayDir, "overlay.json"),
+      JSON.stringify({
+        holiday: "halloween",
+        seasons: ["autumn"],
+        rasterProps: [
+          { anchor: "nonexistentAnchor", width: 20, height: 20, files: { default: "assets/prop.png" } },
+        ],
+      })
+    );
+    const registry = JSON.parse(await readFile(path.join(workDir, "registry.json"), "utf8")) as Registry;
+    await expect(
+      compileScene({ scenesDir: workDir, registry, season: "autumn", timeOfDay: "night", holiday: "halloween" })
+    ).rejects.toThrow(/unknown overlay anchor/i);
   });
 });

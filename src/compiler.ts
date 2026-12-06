@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   getBaseMotionCss,
@@ -217,6 +217,11 @@ export async function compileScene(params: {
       }
       const absFile = path.join(holidayDir, relFile);
       const uri = await readBase64DataUri(absFile, `overlay asset (${holiday}/${relFile})`);
+      if (!Object.prototype.hasOwnProperty.call(anchors, prop.anchor)) {
+        throw new Error(
+          `Unknown overlay anchor "${String(prop.anchor)}" for holiday "${holiday}" (valid anchors: ${Object.keys(anchors).join(", ")})`
+        );
+      }
       const slot = anchors[prop.anchor];
       const x = slot.x + (prop.offset?.x ?? 0);
       const y = slot.y + (prop.offset?.y ?? 0);
@@ -240,6 +245,9 @@ export async function compileScene(params: {
     `Animated desk scene for ${season} ${timeOfDay}${holiday ? ` with ${holiday} decorations` : ""}.`;
 
   const styles = [getBaseMotionCss(), ambient.css, holidayCss].filter(Boolean).join("\n");
+  if (styles.includes("]]>")) {
+    throw new Error(`Invalid CSS sequence "]]>" found while compiling "${key}"`);
+  }
 
   // 5-layer stack:
   // 1. Base studio.webp (1344x672)
@@ -251,7 +259,7 @@ export async function compileScene(params: {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${defaults.width}" height="${defaults.height}" viewBox="${defaults.viewBox}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${escapeXml(title)}</title>`,
     `<desc id="desc">${escapeXml(desc)}</desc>`,
-    `<style>\n${styles}\n</style>`,
+    `<style>\n/*<![CDATA[*/\n${styles}\n/*]]>*/\n</style>`,
     `<defs><clipPath id="glass"><path d="${glassClipPath}"/></clipPath></defs>`,
     `<g id="scene-base">`,
     `<image id="studio" x="0" y="0" width="1344" height="672" preserveAspectRatio="none" href="${studioUri}"/>`,
@@ -326,6 +334,13 @@ export async function buildAllScenes(scenesDir: string, outDir: string): Promise
   }
 
   entries.sort((a, b) => a.key.localeCompare(b.key));
+  const builtFiles = new Set(entries.map((e) => e.file));
+  for (const existing of await readdir(outDir)) {
+    if (existing.endsWith(".svg") && !builtFiles.has(existing)) {
+      await unlink(path.join(outDir, existing));
+    }
+  }
+
   const scenesRecord: Record<string, ManifestEntry> = {};
   for (const entry of entries) {
     scenesRecord[entry.key] = entry;

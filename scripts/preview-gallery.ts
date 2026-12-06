@@ -164,7 +164,7 @@ export async function generatePreviewGallery(params: {
     </div>
   </header>
   <div class="stage">
-    <img class="scene-img" src="${escapeHtml(src)}" alt="${escapeHtml(entry.key)}" width="1152" height="576" loading="lazy" />
+    <img class="scene-img" src="${escapeHtml(src)}" alt="${escapeHtml(entry.key)}" width="1152" height="576" />
     <canvas class="still-canvas" width="1344" height="672" aria-hidden="true"></canvas>
     ${renderDebugOverlaySvg(geo)}
   </div>
@@ -438,25 +438,35 @@ ${statusRowsHtml}
         body.dataset.debug = String(debugToggle.checked);
       });
 
+      function captureSnapshot(card) {
+        const img = card.querySelector(".scene-img");
+        const canvas = card.querySelector(".still-canvas");
+        if (!img || !canvas || !img.complete || img.naturalWidth === 0) return;
+        try {
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            card.dataset.snapshot = "ready";
+          }
+        } catch {
+          // Tainted canvas under file://; banner explains OS reduced-motion support
+        }
+      }
+
+      cards.forEach((card) => {
+        const img = card.querySelector(".scene-img");
+        if (!img) return;
+        img.addEventListener("load", () => {
+          if (body.dataset.reducedMotion === "true") captureSnapshot(card);
+        });
+      });
+
       const rmToggle = document.querySelector('[data-toggle="reduced-motion"]');
       rmToggle.addEventListener("change", () => {
         body.dataset.reducedMotion = String(rmToggle.checked);
         if (!rmToggle.checked) return;
-        cards.forEach((card) => {
-          const img = card.querySelector(".scene-img");
-          const canvas = card.querySelector(".still-canvas");
-          if (!img || !canvas || !img.complete) return;
-          try {
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-              ctx.clearRect(0, 0, canvas.width, canvas.height);
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              card.dataset.snapshot = "ready";
-            }
-          } catch {
-            // Tainted canvas under file://; banner explains OS reduced-motion support
-          }
-        });
+        cards.forEach(captureSnapshot);
       });
     })();
   </script>

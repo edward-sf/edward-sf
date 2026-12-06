@@ -94,15 +94,17 @@ describe("Cloudflare Worker", () => {
     expect(notMod.headers.get("ETag")).toBe('"autumn-dusk-111111111111"');
   });
 
-  it("rejects malformed or path-traversal preview parameters with 400 (Review Focus #2)", async () => {
+  it("rejects malformed, calendar-overflow, timezone-less, or path-traversal preview parameters with 400 (Review Focus #2)", async () => {
     for (const q of [
       "?season=../../etc&time=night",
       "?season=autumn&time=midnight",
       "?season=autumn&time=dusk&holiday=bogus",
       "?at=not-a-date",
+      "?at=2026-02-30T12:00:00Z",
+      "?at=2026-10-15T18:00:00",
     ]) {
       const res = await worker.fetch(new Request(`https://desk.workers.dev/desk.svg${q}`), env);
-      expect(res.status).toBe(400);
+      expect(res.status, q).toBe(400);
     }
   });
 
@@ -126,5 +128,39 @@ describe("Cloudflare Worker", () => {
       env
     );
     expect(postRes.status).toBe(405);
+  });
+
+  it("returns structured 500 JSON when ASSETS.fetch throws or manifest is malformed", async () => {
+    const throwingEnv: Env = {
+      ASSETS: {
+        fetch: async () => {
+          throw new Error("simulated asset outage");
+        },
+      } as unknown as Fetcher,
+    };
+    const errRes = await worker.fetch(new Request("https://desk.workers.dev/desk.svg"), throwingEnv);
+    expect(errRes.status).toBe(500);
+    expect(await errRes.json()).toEqual({ error: "Internal Server Error" });
+
+    let cancelled = false;
+    const notFoundManifestEnv: Env = {
+      ASSETS: {
+        fetch: async () =>
+          new Response(
+            new ReadableStream({
+              cancel() {
+                cancelled = true;
+              },
+            }),
+            { status: 404 }
+          ),
+      } as unknown as Fetcher,
+    };
+    const missingManifestRes = await worker.fetch(
+      new Request("https://desk.workers.dev/desk.svg"),
+      notFoundManifestEnv
+    );
+    expect(missingManifestRes.status).toBe(500);
+    expect(cancelled).toBe(true);
   });
 });

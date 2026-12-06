@@ -11,6 +11,7 @@
     "slice-patches": "tsx scripts/slice-patches.ts",
     "cf:types": "wrangler types",
     "dev": "wrangler dev",
+    "predeploy": "npm run build:scenes",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
