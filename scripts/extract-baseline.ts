@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import {
   HOLIDAYS,
   SEASONS,
@@ -10,6 +11,67 @@ import {
   type SceneMeta,
   type SceneStatus,
 } from "../src/types.js";
+
+/**
+ * Returns true for pixels inside the 165x66 baseline fingers patch (canvas origin 578, 376)
+ * that belong to the stationary middle keyboard keybed or front bezel rather than moving hands.
+ */
+export function isStationaryKeyboardPixel(px: number, py: number): boolean {
+  if (py >= 50 && px >= 115) return true;
+  if (py >= 49 && px >= 130) return true;
+
+  if (py >= 20 && py <= 29) {
+    const maxPx = 132 + ((py - 20) / 9) * 3;
+    if (px >= Math.round(maxPx)) return true;
+  }
+
+  if (py >= 30 && py <= 48) {
+    let maxPx: number;
+    if (py <= 34) {
+      maxPx = 138 + ((py - 30) / 4) * 3;
+    } else if (py <= 44) {
+      maxPx = 141 + ((py - 34) / 10) * 5;
+    } else {
+      maxPx = 146 - ((py - 44) / 4) * 2;
+    }
+    if (px >= Math.round(maxPx)) return true;
+  }
+
+  return false;
+}
+
+async function maskStationaryKeyboardPatch(pngData: Buffer): Promise<Buffer> {
+  const { data, info } = await sharp(pngData)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  if (info.width !== 165 || info.height !== 66) {
+    return pngData;
+  }
+
+  let modified = false;
+  for (let py = 0; py < info.height; py++) {
+    for (let px = 0; px < info.width; px++) {
+      const idx = (py * info.width + px) * 4;
+      if (data[idx + 3] > 0 && isStationaryKeyboardPixel(px, py)) {
+        data[idx] = 0;
+        data[idx + 1] = 0;
+        data[idx + 2] = 0;
+        data[idx + 3] = 0;
+        modified = true;
+      }
+    }
+  }
+
+  if (!modified) return pngData;
+
+  return sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
 
 interface ExtractedImage {
   id: string;
@@ -100,7 +162,10 @@ export async function extractBaseline(
       if (!img) {
         throw new Error(`Missing expected <image id="${id}"> in ${svgPath}`);
       }
-      await writeFile(path.join(outSceneDir, filename), img.data);
+      const outData = suffix.startsWith("fingers-")
+        ? await maskStationaryKeyboardPatch(img.data)
+        : img.data;
+      await writeFile(path.join(outSceneDir, filename), outData);
     }
 
     await writeFile(
@@ -122,8 +187,10 @@ export async function extractBaseline(
     existingStatuses = new Map(
       existing.scenes.map((s) => [`${s.season}-${s.timeOfDay}`, s.status])
     );
-  } catch {
-    // No existing registry yet.
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
+      throw err;
+    }
   }
 
   const readySet = new Set(extracted);

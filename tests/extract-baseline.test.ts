@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { extractBaseline } from "../scripts/extract-baseline.js";
+import sharp from "sharp";
+import { extractBaseline, isStationaryKeyboardPixel } from "../scripts/extract-baseline.js";
 import type { Registry, SceneMeta } from "../src/types.js";
 
 const TINY_PNG_B64 =
@@ -94,4 +95,27 @@ describe("extractBaseline", () => {
       expect(await readFile(realSvg)).toEqual(before);
     }
   );
+
+  it("keeps stationary keyboard keycaps and front bezel transparent across all baseline fingers-0..3 patches", async () => {
+    for (const scene of ["autumn-dusk", "autumn-night"]) {
+      for (let i = 0; i < 4; i++) {
+        const patchPath = path.resolve("scenes", "bases", scene, `fingers-${i}.png`);
+        const { data, info } = await sharp(patchPath)
+          .ensureAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+
+        let opaqueKeyboardPixels = 0;
+        for (let py = 0; py < info.height; py++) {
+          for (let px = 0; px < info.width; px++) {
+            const alpha = data[(py * info.width + px) * 4 + 3];
+            if (alpha > 0 && isStationaryKeyboardPixel(px, py)) {
+              opaqueKeyboardPixels++;
+            }
+          }
+        }
+        expect(opaqueKeyboardPixels, `${scene}/fingers-${i}.png`).toBe(0);
+      }
+    }
+  });
 });
