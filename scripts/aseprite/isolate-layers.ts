@@ -345,12 +345,25 @@ export async function isolateAllStructuralLayers(opts: {
     }
   }
 
-  // Clear old day armchair silhouette from roomWallAndFloor behind 03-midground-furniture/armchair.png
-  // by extending the clean mauve back wall (from x=945..955) across x=955..1344, y=232..535!
-  for (let y = 232; y < 535; y++) {
-    const [wr, wg, wb] = getPx(day, 946, y);
-    for (let x = 955; x < W; x++) {
-      setPx(roomWallAndFloor, x, y, wr, wg, wb, 255);
+  // Clear old day armchair silhouette completely from roomWallAndFloor behind 03-midground-furniture/armchair.png:
+  // - Wall (y=232..534): pure unobstructed mauve wall column at x=942
+  // - Baseboard/floor/rug (y=534..658): pure unobstructed region under desk at x=730..780
+  for (let y = 232; y < 658; y++) {
+    for (let x = 912; x < W; x++) {
+      if (y < 534) {
+        // Sample clean mauve wall from x=904..910 (right of monitor, left of chair) at y < 370, or x=942 at y < 370, or y=240..360 wall color
+        const wy = Math.min(355, y);
+        const [wr, wg, wb] = getPx(day, 938, wy);
+        // Subtle vertical wall darkening toward baseboard
+        const shade = y > 360 ? Math.max(0.84, 1 - ((y - 360) / 174) * 0.16) : 1.0;
+        setPx(roomWallAndFloor, x, y, wr * shade, wg * shade, wb * shade, 255);
+      } else {
+        const span = 46;
+        const mod = (x - 912) % (span * 2);
+        const sx = mod < span ? 730 + mod : 776 - (mod - span);
+        const [wr, wg, wb] = getPx(day, sx, y);
+        setPx(roomWallAndFloor, x, y, wr, wg, wb, 255);
+      }
     }
   }
 
@@ -389,15 +402,14 @@ export async function isolateAllStructuralLayers(opts: {
   // Measure mauve wall color at x=965, y=250 on dusk so we only copy the armchair itself (not dusk's dark wall behind it!)
   const [dWallR, dWallG, dWallB] = getPx(dusk, 965, 250);
   for (let y = 232; y < 652; y++) {
-    for (let x = 958; x < W; x++) {
+    for (let x = 974; x < W; x++) {
       const [r2, g2, b2] = getPx(dusk, x, y);
       // Exclude mauve wall above/left of armchair silhouette (y < 365, x < 1070) and right margin
       const dWall = Math.hypot(r2 - dWallR, g2 - dWallG, b2 - dWallB);
       if (y < 360 && x < 1090 && dWall < 26) continue;
       if (y < 248 && x < 1140 && dWall < 32) continue;
       if (y > 605 && x < 988 && dWall < 30) continue;
-      // Blend outer 4px left border smoothly
-      const a = x < 964 ? Math.round(((x - 958) / 6) * 255) : 255;
+      const a = x < 978 ? Math.round(((x - 974) / 4) * 255) : 255;
       setPx(armchair, x, y, Math.min(255, r2 * cR), Math.min(255, g2 * cG), Math.min(255, b2 * cB), a);
     }
   }
@@ -430,9 +442,10 @@ export async function isolateAllStructuralLayers(opts: {
       );
     }
   }
-  // Right walnut desk top (starts at y=372 under the continuous sill at x=590..643, and y=364 right of sill at x=644..936!)
+  // Right walnut desk top: angled right edge runs cleanly from x=872 at y=364 to x=914 at y=432!
   for (let y = 364; y < 445; y++) {
-    for (let x = 590; x < 936; x++) {
+    const deskRightEdge = Math.round(872 + Math.min(1, (y - 364) / 68) * 43);
+    for (let x = 590; x <= Math.min(915, deskRightEdge); x++) {
       if (x <= 643 && y < 372) continue;
       const [r, g, b] = getPx(day, x, y);
       setPx(deskAndCredenza, x, y, r, g, b, 255);
@@ -628,13 +641,12 @@ export async function isolateAllStructuralLayers(opts: {
       }
 
       if (y <= 372 && x < 570) {
-        let minFgX = 468;
-        if (y < 196) minFgX = 528;
-        else if (y < 224) minFgX = 514;
-        else if (y < 254) minFgX = 520;
-        else if (y < 276) minFgX = 532;
-        else if (y < 302) minFgX = 508;
-        else if (y < 330) minFgX = 482;
+        // Smooth linear left contour along hair, back of head, sweater back, and green chair backrest
+        let minFgX = 466;
+        if (y < 196) minFgX = Math.round(545 - ((y - 170) / 26) * 24);
+        else if (y < 236) minFgX = Math.round(521 - ((y - 196) / 40) * 6);
+        else if (y < 276) minFgX = Math.round(515 + ((y - 236) / 40) * 14);
+        else if (y < 332) minFgX = Math.round(529 - ((y - 276) / 56) * 58);
         else minFgX = 466;
         if (x < minFgX) continue;
         if (b > r + 15 && b > 120) continue;
@@ -732,7 +744,7 @@ export async function isolateAllStructuralLayers(opts: {
   const deskFrontWing = Buffer.alloc(W * H * 4, 0);
   const deskContactShadow = Buffer.alloc(W * H * 4, 0);
   for (let y = 428; y <= 452; y++) {
-    for (let x = 626; x <= 936; x++) {
+    for (let x = 626; x <= 915; x++) {
       const [r, g, b] = getPx(day, x, y);
       setPx(deskFrontWing, x, y, r, g, b, 255);
     }

@@ -50,17 +50,16 @@ async function saveRgba(buf: Buffer, outPath: string): Promise<void> {
 function lampField(x: number, y: number): number {
   const dx = x - LAMP_X;
   const dy = y - LAMP_Y;
-  // Wide warm downward/horizontal cone onto desk, wall, right window jamb, programmer front, keyboard, mug
-  const rx = dy >= 0 ? 255 : 140;
-  const ry = dy >= 0 ? 185 : 95;
+  // Smoothly interpolate horizontal/vertical cone radii across dy=0 so there is ZERO horizontal seam!
+  const t = smoothstep(-50, 50, dy);
+  const rx = 145 + (255 - 145) * t;
+  const ry = 100 + (185 - 100) * t;
   const r = Math.hypot(dx / rx, dy / ry);
   let cone = Math.pow(Math.max(0, 1 - r), 1.65);
 
-  // Shade blocks direct harsh beam straight upward above bulb (dy < -14), keeping only soft wall bounce
-  if (dy < -8) {
-    const upFade = 1 - smoothstep(-8, -68, dy) * 0.72;
-    cone *= upFade;
-  }
+  // Shade blocks direct harsh beam straight upward above bulb, keeping smooth soft upward wall bounce
+  const upFade = 1 - smoothstep(-5, -72, dy) * 0.68;
+  cone *= upFade;
 
   // Extra warm desktop & face focus right under the lamp shade (y=290..435, x=590..830)
   const deskFocus = Math.pow(Math.max(0, 1 - Math.hypot((x - 695) / 145, (y - 365) / 88)), 1.5);
@@ -375,7 +374,7 @@ export async function buildAllLightmapsAndManifest(opts: {
           children: [
             { name: "ambient-multiply", path: "07-lighting/dawn/ambient-multiply", type: "layer", file: "layers/07-lighting/dawn/ambient-multiply.png", blendMode: "multiply", opacity: 255, visibleByDefault: true },
             { name: "lamp-bounce-add", path: "07-lighting/dawn/lamp-bounce-add", type: "layer", file: "layers/07-lighting/dawn/lamp-bounce-add.png", blendMode: "addition", opacity: 215, visibleByDefault: true },
-            { name: "window-rim-screen", path: "07-lighting/dawn/window-rim-screen", type: "layer", file: "layers/07-lighting/dawn/window-rim-screen.png", blendMode: "screen", opacity: 135, visibleByDefault: true },
+            { name: "window-rim-screen", path: "07-lighting/dawn/window-rim-screen", type: "layer", file: "layers/07-lighting/dawn/window-rim-screen.png", blendMode: "screen", opacity: 92, visibleByDefault: true },
           ],
         },
         {
@@ -396,7 +395,7 @@ export async function buildAllLightmapsAndManifest(opts: {
           children: [
             { name: "ambient-multiply", path: "07-lighting/dusk/ambient-multiply", type: "layer", file: "layers/07-lighting/dusk/ambient-multiply.png", blendMode: "multiply", opacity: 255, visibleByDefault: true },
             { name: "lamp-bounce-add", path: "07-lighting/dusk/lamp-bounce-add", type: "layer", file: "layers/07-lighting/dusk/lamp-bounce-add.png", blendMode: "addition", opacity: 230, visibleByDefault: true },
-            { name: "window-rim-screen", path: "07-lighting/dusk/window-rim-screen", type: "layer", file: "layers/07-lighting/dusk/window-rim-screen.png", blendMode: "screen", opacity: 150, visibleByDefault: true },
+            { name: "window-rim-screen", path: "07-lighting/dusk/window-rim-screen", type: "layer", file: "layers/07-lighting/dusk/window-rim-screen.png", blendMode: "screen", opacity: 102, visibleByDefault: true },
           ],
         },
         {
