@@ -9,6 +9,8 @@
     "extract-baseline": "tsx scripts/extract-baseline.ts",
     "build:scenes": "tsx scripts/build-scenes.ts",
     "slice-patches": "tsx scripts/slice-patches.ts",
+    "assemble:aseprite": "tsx scripts/assemble-aseprite.ts",
+    "export:aseprite": "tsx scripts/export-aseprite.ts",
     "cf:types": "wrangler types",
     "dev": "wrangler dev",
     "predeploy": "npm run build:scenes",

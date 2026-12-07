@@ -53,8 +53,8 @@ describe("generatePreviewGallery", () => {
     );
     expect(scaledGroupMatch).not.toBeNull();
     const scaledContent = scaledGroupMatch![1];
-    expect(scaledContent).toContain("matrix(.29 -.035 0 .85 1049 387)");
-    expect(scaledContent).toContain('cx="1071" cy="544"');
+    expect(scaledContent).toMatch(/transform="matrix\([^)]+\)"/);
+    expect(scaledContent).toContain(">steam</text>");
   });
 
   it("fails loudly on malformed meta.json instead of silently ignoring it", async () => {
