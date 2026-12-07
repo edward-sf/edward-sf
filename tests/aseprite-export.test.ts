@@ -421,17 +421,19 @@ describe("aseprite assembly and export", () => {
   it.skipIf(!existsSync(path.join(masterLayersDir, "02-relit-interior/autumn-dawn.png")))(
     "keeps 02-relit-interior glass cutouts transparent and 01-sky-view/autumn-dawn free of daytime blue seams",
     async () => {
-      for (const tod of ["dawn", "day", "dusk", "night"] as const) {
-        const interiorRaw = await sharp(
-          path.join(masterLayersDir, `02-relit-interior/autumn-${tod}.png`)
-        )
-          .ensureAlpha()
-          .raw()
-          .toBuffer();
-        // Center of middle glass pane (320, 100) must stay transparent so 01-sky-view shows through
-        expect(interiorRaw[(100 * 1344 + 320) * 4 + 3]).toBe(0);
-        // Center of newly unobstructed left glass pane (120, 260) must also stay transparent
-        expect(interiorRaw[(260 * 1344 + 120) * 4 + 3]).toBe(0);
+      for (const season of ["autumn", "winter"] as const) {
+        for (const tod of ["dawn", "day", "dusk", "night"] as const) {
+          const interiorPath = path.join(masterLayersDir, `02-relit-interior/${season}-${tod}.png`);
+          if (!existsSync(interiorPath)) continue;
+          const interiorRaw = await sharp(interiorPath)
+            .ensureAlpha()
+            .raw()
+            .toBuffer();
+          // Center of middle glass pane (320, 100) must stay transparent so 01-sky-view shows through
+          expect(interiorRaw[(100 * 1344 + 320) * 4 + 3]).toBe(0);
+          // Center of newly unobstructed left glass pane (120, 260) must also stay transparent
+          expect(interiorRaw[(260 * 1344 + 120) * 4 + 3]).toBe(0);
+        }
       }
 
       const dawnSky = await sharp(path.join(masterLayersDir, "01-sky-view/autumn-dawn.png"))

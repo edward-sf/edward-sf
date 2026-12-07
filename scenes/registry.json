@@ -117,22 +117,22 @@
     {
       "season": "winter",
       "timeOfDay": "dawn",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "winter",
       "timeOfDay": "day",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "winter",
       "timeOfDay": "dusk",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "winter",
       "timeOfDay": "night",
-      "status": "draft"
+      "status": "ready"
     }
   ],
   "holidays": [
