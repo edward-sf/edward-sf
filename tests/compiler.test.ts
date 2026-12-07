@@ -6,17 +6,24 @@ import { buildAllScenes, compileScene, MAX_SVG_BYTES } from "../src/compiler.js"
 import type { OverlayDef, Registry } from "../src/types.js";
 
 describe("SVG compiler", () => {
-  it("compiles autumn-dusk and autumn-night deterministically under 600 KB with self-contained URIs and reduced-motion CSS", async () => {
+  it("compiles all ready scenes deterministically under 600 KB with self-contained URIs and reduced-motion CSS", async () => {
     const out1 = await mkdtemp(path.join(tmpdir(), "desk-build-1-"));
     const out2 = await mkdtemp(path.join(tmpdir(), "desk-build-2-"));
+    const registry = JSON.parse(
+      await readFile(path.resolve("scenes", "registry.json"), "utf8")
+    ) as Registry;
+    const expectedKeys = registry.scenes
+      .filter((s) => s.status === "ready")
+      .map((s) => `${s.season}-${s.timeOfDay}`)
+      .sort();
 
     const m1 = await buildAllScenes(path.resolve("scenes"), out1);
     const m2 = await buildAllScenes(path.resolve("scenes"), out2);
 
-    expect(Object.keys(m1.scenes).sort()).toEqual(["autumn-dusk", "autumn-night"]);
+    expect(Object.keys(m1.scenes).sort()).toEqual(expectedKeys);
     expect(m1.buildHash).toBe(m2.buildHash);
 
-    for (const key of ["autumn-dusk", "autumn-night"]) {
+    for (const key of expectedKeys) {
       const svg1 = await readFile(path.join(out1, `${key}.svg`), "utf8");
       const svg2 = await readFile(path.join(out2, `${key}.svg`), "utf8");
       expect(svg1).toBe(svg2);
@@ -62,7 +69,11 @@ describe("SVG compiler", () => {
           anchor: "windowsill",
           width: 40,
           height: 40,
-          files: { dusk: "assets/pumpkin-dusk.png", night: "assets/pumpkin-night.png" },
+          files: {
+            default: "assets/pumpkin-dusk.png",
+            dusk: "assets/pumpkin-dusk.png",
+            night: "assets/pumpkin-night.png",
+          },
         },
       ],
     };

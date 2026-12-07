@@ -1,8 +1,9 @@
 # Layered Aseprite Asset Pipeline — Design Specification
 
-**Date:** 2026-12-06
-**Status:** Draft — Pending Approval
+**Date:** 2026-12-06 (Updated 2026-12-07)
+**Status:** Implemented — Approved
 **Scope:** Upstream layered asset authoring, lighting, and export pipeline using local Aseprite (`1.3.18.6-arm64`), plus rebuilding the 4 Autumn scenes (`autumn-dawn`, `autumn-day`, `autumn-dusk`, `autumn-night`) on the new pipeline.
+**Implementation Note (2026-12-07):** During visual review, procedural blend lightmaps (`build-lightmaps.ts`) and flattened-render slicing (`isolate-layers.ts`) were retired in favor of **Locked Layered Geometry + Bespoke Painterly Time-of-Day Lighting**: clean chroma-keyed source plates (`00-geometry-plates`, using `chroma-key.ts`) establish locked single-plane window geometry, grounded 5-caster/sneaker shadows, and a seamless full-height 2-tier built-in left bookcase (with the left potted plant removed to open up the water-tower window view), followed by 16:9 letterboxed structure-locked relighting passes (`02-relit-interior`, verified via `qa-tools.ts`), pure pixel-aligned exterior skies (`01-sky-view`), cleanly isolated/occluded cat layers (`03-cat`), and natively lit per-mood blink/typing layers (`04-character-anim`).
 **Related Spec:** [2026-12-04-seasonal-desk-animation-design.md](./2026-12-04-seasonal-desk-animation-design.md)
 
 ---

@@ -97,12 +97,12 @@
     {
       "season": "autumn",
       "timeOfDay": "dawn",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "autumn",
       "timeOfDay": "day",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "autumn",

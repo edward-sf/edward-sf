@@ -6,32 +6,79 @@
   "stationaryKeyboard": [
     [
       {
-        "x": 716,
-        "y": 386
+        "x": 766,
+        "y": 395
       },
       {
-        "x": 760,
-        "y": 386
+        "x": 794,
+        "y": 395
       },
       {
-        "x": 786,
-        "y": 428
+        "x": 818,
+        "y": 424
       },
       {
-        "x": 690,
-        "y": 428
-      },
-      {
-        "x": 690,
-        "y": 420
+        "x": 818,
+        "y": 435
       },
       {
         "x": 726,
-        "y": 420
+        "y": 435
+      },
+      {
+        "x": 722,
+        "y": 421
+      },
+      {
+        "x": 762,
+        "y": 421
+      },
+      {
+        "x": 780,
+        "y": 416
+      },
+      {
+        "x": 766,
+        "y": 400
       }
     ]
   ],
   "layers": [
+    {
+      "name": "00-geometry-plates",
+      "path": "00-geometry-plates",
+      "type": "group",
+      "visibleByDefault": false,
+      "children": [
+        {
+          "name": "empty-room-shell",
+          "path": "00-geometry-plates/empty-room-shell",
+          "type": "layer",
+          "file": "layers/00-geometry-plates/empty-room-shell.png",
+          "blendMode": "normal",
+          "opacity": 255,
+          "visibleByDefault": true
+        },
+        {
+          "name": "character-and-chair",
+          "path": "00-geometry-plates/character-and-chair",
+          "type": "layer",
+          "file": "layers/00-geometry-plates/character-and-chair.png",
+          "blendMode": "normal",
+          "opacity": 255,
+          "visibleByDefault": true
+        },
+        {
+          "name": "foreground-desk-wing",
+          "path": "00-geometry-plates/foreground-desk-wing",
+          "type": "layer",
+          "file": "layers/00-geometry-plates/foreground-desk-wing.png",
+          "blendMode": "normal",
+          "opacity": 255,
+          "visibleByDefault": true
+        }
+      ]
+    },
     {
       "name": "01-sky-view",
       "path": "01-sky-view",
@@ -76,67 +123,42 @@
       ]
     },
     {
-      "name": "02-room-shell",
-      "path": "02-room-shell",
+      "name": "02-relit-interior",
+      "path": "02-relit-interior",
       "type": "group",
       "children": [
         {
-          "name": "room-wall-and-floor",
-          "path": "02-room-shell/room-wall-and-floor",
+          "name": "autumn-dawn",
+          "path": "02-relit-interior/autumn-dawn",
           "type": "layer",
-          "file": "layers/02-room-shell/room-wall-and-floor.png",
+          "file": "layers/02-relit-interior/autumn-dawn.png",
+          "blendMode": "normal",
+          "opacity": 255,
+          "visibleByDefault": false
+        },
+        {
+          "name": "autumn-day",
+          "path": "02-relit-interior/autumn-day",
+          "type": "layer",
+          "file": "layers/02-relit-interior/autumn-day.png",
           "blendMode": "normal",
           "opacity": 255,
           "visibleByDefault": true
         },
         {
-          "name": "window-frame-and-sill",
-          "path": "02-room-shell/window-frame-and-sill",
+          "name": "autumn-dusk",
+          "path": "02-relit-interior/autumn-dusk",
           "type": "layer",
-          "file": "layers/02-room-shell/window-frame-and-sill.png",
+          "file": "layers/02-relit-interior/autumn-dusk.png",
           "blendMode": "normal",
           "opacity": 255,
-          "visibleByDefault": true
-        }
-      ]
-    },
-    {
-      "name": "03-midground-furniture",
-      "path": "03-midground-furniture",
-      "type": "group",
-      "children": [
-        {
-          "name": "armchair",
-          "path": "03-midground-furniture/armchair",
-          "type": "layer",
-          "file": "layers/03-midground-furniture/armchair.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": true
+          "visibleByDefault": false
         },
         {
-          "name": "desk-and-credenza",
-          "path": "03-midground-furniture/desk-and-credenza",
+          "name": "autumn-night",
+          "path": "02-relit-interior/autumn-night",
           "type": "layer",
-          "file": "layers/03-midground-furniture/desk-and-credenza.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": true
-        },
-        {
-          "name": "desk-props",
-          "path": "03-midground-furniture/desk-props",
-          "type": "layer",
-          "file": "layers/03-midground-furniture/desk-props.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": true
-        },
-        {
-          "name": "lamp-bulb-on",
-          "path": "03-midground-furniture/lamp-bulb-on",
-          "type": "layer",
-          "file": "layers/03-midground-furniture/lamp-bulb-on.png",
+          "file": "layers/02-relit-interior/autumn-night.png",
           "blendMode": "normal",
           "opacity": 255,
           "visibleByDefault": false
@@ -144,39 +166,39 @@
       ]
     },
     {
-      "name": "04-cat",
-      "path": "04-cat",
+      "name": "03-cat",
+      "path": "03-cat",
       "type": "group",
       "children": [
         {
-          "name": "desk-sitting",
-          "path": "04-cat/desk-sitting",
+          "name": "desk-sitting-dawn",
+          "path": "03-cat/desk-sitting-dawn",
           "type": "group",
           "visibleByDefault": false,
           "children": [
             {
               "name": "rest",
-              "path": "04-cat/desk-sitting/rest",
+              "path": "03-cat/desk-sitting-dawn/rest",
               "type": "layer",
-              "file": "layers/04-cat/desk-sitting/rest.png",
+              "file": "layers/03-cat/desk-sitting-dawn/rest.png",
               "blendMode": "normal",
               "opacity": 255,
               "visibleByDefault": true
             },
             {
               "name": "anim-inhale",
-              "path": "04-cat/desk-sitting/anim-inhale",
+              "path": "03-cat/desk-sitting-dawn/anim-inhale",
               "type": "layer",
-              "file": "layers/04-cat/desk-sitting/anim-inhale.png",
+              "file": "layers/03-cat/desk-sitting-dawn/anim-inhale.png",
               "blendMode": "normal",
               "opacity": 255,
               "visibleByDefault": false
             },
             {
               "name": "anim-exhale",
-              "path": "04-cat/desk-sitting/anim-exhale",
+              "path": "03-cat/desk-sitting-dawn/anim-exhale",
               "type": "layer",
-              "file": "layers/04-cat/desk-sitting/anim-exhale.png",
+              "file": "layers/03-cat/desk-sitting-dawn/anim-exhale.png",
               "blendMode": "normal",
               "opacity": 255,
               "visibleByDefault": false
@@ -184,34 +206,104 @@
           ]
         },
         {
-          "name": "chair-sleeping",
-          "path": "04-cat/chair-sleeping",
+          "name": "desk-sitting-dusk",
+          "path": "03-cat/desk-sitting-dusk",
+          "type": "group",
+          "visibleByDefault": false,
+          "children": [
+            {
+              "name": "rest",
+              "path": "03-cat/desk-sitting-dusk/rest",
+              "type": "layer",
+              "file": "layers/03-cat/desk-sitting-dusk/rest.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": true
+            },
+            {
+              "name": "anim-inhale",
+              "path": "03-cat/desk-sitting-dusk/anim-inhale",
+              "type": "layer",
+              "file": "layers/03-cat/desk-sitting-dusk/anim-inhale.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-exhale",
+              "path": "03-cat/desk-sitting-dusk/anim-exhale",
+              "type": "layer",
+              "file": "layers/03-cat/desk-sitting-dusk/anim-exhale.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            }
+          ]
+        },
+        {
+          "name": "chair-sleeping-day",
+          "path": "03-cat/chair-sleeping-day",
           "type": "group",
           "visibleByDefault": true,
           "children": [
             {
               "name": "rest",
-              "path": "04-cat/chair-sleeping/rest",
+              "path": "03-cat/chair-sleeping-day/rest",
               "type": "layer",
-              "file": "layers/04-cat/chair-sleeping/rest.png",
+              "file": "layers/03-cat/chair-sleeping-day/rest.png",
               "blendMode": "normal",
               "opacity": 255,
               "visibleByDefault": true
             },
             {
               "name": "anim-inhale",
-              "path": "04-cat/chair-sleeping/anim-inhale",
+              "path": "03-cat/chair-sleeping-day/anim-inhale",
               "type": "layer",
-              "file": "layers/04-cat/chair-sleeping/anim-inhale.png",
+              "file": "layers/03-cat/chair-sleeping-day/anim-inhale.png",
               "blendMode": "normal",
               "opacity": 255,
               "visibleByDefault": false
             },
             {
               "name": "anim-exhale",
-              "path": "04-cat/chair-sleeping/anim-exhale",
+              "path": "03-cat/chair-sleeping-day/anim-exhale",
               "type": "layer",
-              "file": "layers/04-cat/chair-sleeping/anim-exhale.png",
+              "file": "layers/03-cat/chair-sleeping-day/anim-exhale.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            }
+          ]
+        },
+        {
+          "name": "chair-sleeping-night",
+          "path": "03-cat/chair-sleeping-night",
+          "type": "group",
+          "visibleByDefault": false,
+          "children": [
+            {
+              "name": "rest",
+              "path": "03-cat/chair-sleeping-night/rest",
+              "type": "layer",
+              "file": "layers/03-cat/chair-sleeping-night/rest.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": true
+            },
+            {
+              "name": "anim-inhale",
+              "path": "03-cat/chair-sleeping-night/anim-inhale",
+              "type": "layer",
+              "file": "layers/03-cat/chair-sleeping-night/anim-inhale.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-exhale",
+              "path": "03-cat/chair-sleeping-night/anim-exhale",
+              "type": "layer",
+              "file": "layers/03-cat/chair-sleeping-night/anim-exhale.png",
               "blendMode": "normal",
               "opacity": 255,
               "visibleByDefault": false
@@ -221,233 +313,219 @@
       ]
     },
     {
-      "name": "05-character",
-      "path": "05-character",
-      "type": "group",
-      "children": [
-        {
-          "name": "chair-and-body",
-          "path": "05-character/chair-and-body",
-          "type": "layer",
-          "file": "layers/05-character/chair-and-body.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": true
-        },
-        {
-          "name": "hands-rest",
-          "path": "05-character/hands-rest",
-          "type": "layer",
-          "file": "layers/05-character/hands-rest.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": true
-        },
-        {
-          "name": "anim-blink",
-          "path": "05-character/anim-blink",
-          "type": "layer",
-          "file": "layers/05-character/anim-blink.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": false
-        },
-        {
-          "name": "anim-fingers-0",
-          "path": "05-character/anim-fingers-0",
-          "type": "layer",
-          "file": "layers/05-character/anim-fingers-0.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": false
-        },
-        {
-          "name": "anim-fingers-1",
-          "path": "05-character/anim-fingers-1",
-          "type": "layer",
-          "file": "layers/05-character/anim-fingers-1.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": false
-        },
-        {
-          "name": "anim-fingers-2",
-          "path": "05-character/anim-fingers-2",
-          "type": "layer",
-          "file": "layers/05-character/anim-fingers-2.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": false
-        },
-        {
-          "name": "anim-fingers-3",
-          "path": "05-character/anim-fingers-3",
-          "type": "layer",
-          "file": "layers/05-character/anim-fingers-3.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": false
-        }
-      ]
-    },
-    {
-      "name": "06-foreground-desk",
-      "path": "06-foreground-desk",
-      "type": "group",
-      "children": [
-        {
-          "name": "desk-contact-shadow",
-          "path": "06-foreground-desk/desk-contact-shadow",
-          "type": "layer",
-          "file": "layers/06-foreground-desk/desk-contact-shadow.png",
-          "blendMode": "multiply",
-          "opacity": 200,
-          "visibleByDefault": true
-        },
-        {
-          "name": "desk-front-wing",
-          "path": "06-foreground-desk/desk-front-wing",
-          "type": "layer",
-          "file": "layers/06-foreground-desk/desk-front-wing.png",
-          "blendMode": "normal",
-          "opacity": 255,
-          "visibleByDefault": true
-        }
-      ]
-    },
-    {
-      "name": "07-lighting",
-      "path": "07-lighting",
+      "name": "04-character-anim",
+      "path": "04-character-anim",
       "type": "group",
       "children": [
         {
           "name": "dawn",
-          "path": "07-lighting/dawn",
+          "path": "04-character-anim/dawn",
           "type": "group",
           "visibleByDefault": false,
           "children": [
             {
-              "name": "ambient-multiply",
-              "path": "07-lighting/dawn/ambient-multiply",
+              "name": "anim-blink",
+              "path": "04-character-anim/dawn/anim-blink",
               "type": "layer",
-              "file": "layers/07-lighting/dawn/ambient-multiply.png",
-              "blendMode": "multiply",
+              "file": "layers/04-character-anim/dawn/anim-blink.png",
+              "blendMode": "normal",
               "opacity": 255,
-              "visibleByDefault": true
+              "visibleByDefault": false
             },
             {
-              "name": "lamp-bounce-add",
-              "path": "07-lighting/dawn/lamp-bounce-add",
+              "name": "anim-fingers-0",
+              "path": "04-character-anim/dawn/anim-fingers-0",
               "type": "layer",
-              "file": "layers/07-lighting/dawn/lamp-bounce-add.png",
-              "blendMode": "addition",
-              "opacity": 215,
-              "visibleByDefault": true
+              "file": "layers/04-character-anim/dawn/anim-fingers-0.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
             },
             {
-              "name": "window-rim-screen",
-              "path": "07-lighting/dawn/window-rim-screen",
+              "name": "anim-fingers-1",
+              "path": "04-character-anim/dawn/anim-fingers-1",
               "type": "layer",
-              "file": "layers/07-lighting/dawn/window-rim-screen.png",
-              "blendMode": "screen",
-              "opacity": 92,
-              "visibleByDefault": true
+              "file": "layers/04-character-anim/dawn/anim-fingers-1.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-2",
+              "path": "04-character-anim/dawn/anim-fingers-2",
+              "type": "layer",
+              "file": "layers/04-character-anim/dawn/anim-fingers-2.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-3",
+              "path": "04-character-anim/dawn/anim-fingers-3",
+              "type": "layer",
+              "file": "layers/04-character-anim/dawn/anim-fingers-3.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
             }
           ]
         },
         {
           "name": "day",
-          "path": "07-lighting/day",
+          "path": "04-character-anim/day",
           "type": "group",
-          "visibleByDefault": true,
+          "visibleByDefault": false,
           "children": [
             {
-              "name": "ambient-multiply",
-              "path": "07-lighting/day/ambient-multiply",
+              "name": "anim-blink",
+              "path": "04-character-anim/day/anim-blink",
               "type": "layer",
-              "file": "layers/07-lighting/day/ambient-multiply.png",
-              "blendMode": "multiply",
+              "file": "layers/04-character-anim/day/anim-blink.png",
+              "blendMode": "normal",
               "opacity": 255,
-              "visibleByDefault": true
+              "visibleByDefault": false
             },
             {
-              "name": "window-rim-screen",
-              "path": "07-lighting/day/window-rim-screen",
+              "name": "anim-fingers-0",
+              "path": "04-character-anim/day/anim-fingers-0",
               "type": "layer",
-              "file": "layers/07-lighting/day/window-rim-screen.png",
-              "blendMode": "screen",
-              "opacity": 85,
-              "visibleByDefault": true
+              "file": "layers/04-character-anim/day/anim-fingers-0.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-1",
+              "path": "04-character-anim/day/anim-fingers-1",
+              "type": "layer",
+              "file": "layers/04-character-anim/day/anim-fingers-1.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-2",
+              "path": "04-character-anim/day/anim-fingers-2",
+              "type": "layer",
+              "file": "layers/04-character-anim/day/anim-fingers-2.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-3",
+              "path": "04-character-anim/day/anim-fingers-3",
+              "type": "layer",
+              "file": "layers/04-character-anim/day/anim-fingers-3.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
             }
           ]
         },
         {
           "name": "dusk",
-          "path": "07-lighting/dusk",
+          "path": "04-character-anim/dusk",
           "type": "group",
           "visibleByDefault": false,
           "children": [
             {
-              "name": "ambient-multiply",
-              "path": "07-lighting/dusk/ambient-multiply",
+              "name": "anim-blink",
+              "path": "04-character-anim/dusk/anim-blink",
               "type": "layer",
-              "file": "layers/07-lighting/dusk/ambient-multiply.png",
-              "blendMode": "multiply",
+              "file": "layers/04-character-anim/dusk/anim-blink.png",
+              "blendMode": "normal",
               "opacity": 255,
-              "visibleByDefault": true
+              "visibleByDefault": false
             },
             {
-              "name": "lamp-bounce-add",
-              "path": "07-lighting/dusk/lamp-bounce-add",
+              "name": "anim-fingers-0",
+              "path": "04-character-anim/dusk/anim-fingers-0",
               "type": "layer",
-              "file": "layers/07-lighting/dusk/lamp-bounce-add.png",
-              "blendMode": "addition",
-              "opacity": 230,
-              "visibleByDefault": true
+              "file": "layers/04-character-anim/dusk/anim-fingers-0.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
             },
             {
-              "name": "window-rim-screen",
-              "path": "07-lighting/dusk/window-rim-screen",
+              "name": "anim-fingers-1",
+              "path": "04-character-anim/dusk/anim-fingers-1",
               "type": "layer",
-              "file": "layers/07-lighting/dusk/window-rim-screen.png",
-              "blendMode": "screen",
-              "opacity": 102,
-              "visibleByDefault": true
+              "file": "layers/04-character-anim/dusk/anim-fingers-1.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-2",
+              "path": "04-character-anim/dusk/anim-fingers-2",
+              "type": "layer",
+              "file": "layers/04-character-anim/dusk/anim-fingers-2.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-3",
+              "path": "04-character-anim/dusk/anim-fingers-3",
+              "type": "layer",
+              "file": "layers/04-character-anim/dusk/anim-fingers-3.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
             }
           ]
         },
         {
           "name": "night",
-          "path": "07-lighting/night",
+          "path": "04-character-anim/night",
           "type": "group",
           "visibleByDefault": false,
           "children": [
             {
-              "name": "ambient-multiply",
-              "path": "07-lighting/night/ambient-multiply",
+              "name": "anim-blink",
+              "path": "04-character-anim/night/anim-blink",
               "type": "layer",
-              "file": "layers/07-lighting/night/ambient-multiply.png",
-              "blendMode": "multiply",
+              "file": "layers/04-character-anim/night/anim-blink.png",
+              "blendMode": "normal",
               "opacity": 255,
-              "visibleByDefault": true
+              "visibleByDefault": false
             },
             {
-              "name": "lamp-bounce-add",
-              "path": "07-lighting/night/lamp-bounce-add",
+              "name": "anim-fingers-0",
+              "path": "04-character-anim/night/anim-fingers-0",
               "type": "layer",
-              "file": "layers/07-lighting/night/lamp-bounce-add.png",
-              "blendMode": "addition",
+              "file": "layers/04-character-anim/night/anim-fingers-0.png",
+              "blendMode": "normal",
               "opacity": 255,
-              "visibleByDefault": true
+              "visibleByDefault": false
             },
             {
-              "name": "window-rim-screen",
-              "path": "07-lighting/night/window-rim-screen",
+              "name": "anim-fingers-1",
+              "path": "04-character-anim/night/anim-fingers-1",
               "type": "layer",
-              "file": "layers/07-lighting/night/window-rim-screen.png",
-              "blendMode": "screen",
-              "opacity": 95,
-              "visibleByDefault": true
+              "file": "layers/04-character-anim/night/anim-fingers-1.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-2",
+              "path": "04-character-anim/night/anim-fingers-2",
+              "type": "layer",
+              "file": "layers/04-character-anim/night/anim-fingers-2.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
+            },
+            {
+              "name": "anim-fingers-3",
+              "path": "04-character-anim/night/anim-fingers-3",
+              "type": "layer",
+              "file": "layers/04-character-anim/night/anim-fingers-3.png",
+              "blendMode": "normal",
+              "opacity": 255,
+              "visibleByDefault": false
             }
           ]
         }
@@ -460,82 +538,64 @@
       "timeOfDay": "dawn",
       "show": [
         "01-sky-view/autumn-dawn",
-        "02-room-shell/room-wall-and-floor",
-        "02-room-shell/window-frame-and-sill",
-        "03-midground-furniture/armchair",
-        "03-midground-furniture/desk-and-credenza",
-        "03-midground-furniture/desk-props",
-        "05-character/chair-and-body",
-        "05-character/hands-rest",
-        "06-foreground-desk/desk-contact-shadow",
-        "06-foreground-desk/desk-front-wing",
-        "03-midground-furniture/lamp-bulb-on",
-        "04-cat/desk-sitting/rest",
-        "07-lighting/dawn"
+        "02-relit-interior/autumn-dawn",
+        "03-cat/desk-sitting-dawn/rest"
       ],
       "animations": {
         "fingers": {
           "roi": {
-            "x": 590,
-            "y": 365,
-            "width": 180,
-            "height": 74
+            "x": 706,
+            "y": 370,
+            "width": 112,
+            "height": 68
           },
-          "threshold": 14,
+          "threshold": 10,
           "padding": 2,
           "poses": [
             {
               "name": "fingers-0",
               "show": [
-                "05-character/anim-fingers-0"
+                "04-character-anim/dawn/anim-fingers-0"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             },
             {
               "name": "fingers-1",
               "show": [
-                "05-character/anim-fingers-1"
+                "04-character-anim/dawn/anim-fingers-1"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             },
             {
               "name": "fingers-2",
               "show": [
-                "05-character/anim-fingers-2"
+                "04-character-anim/dawn/anim-fingers-2"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             },
             {
               "name": "fingers-3",
               "show": [
-                "05-character/anim-fingers-3"
+                "04-character-anim/dawn/anim-fingers-3"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             }
           ]
         },
         "blink": {
           "roi": {
-            "x": 595,
-            "y": 222,
-            "width": 28,
-            "height": 24
+            "x": 622,
+            "y": 224,
+            "width": 24,
+            "height": 22
           },
-          "threshold": 10,
+          "threshold": 8,
           "padding": 1,
           "poses": [
             {
               "name": "blink",
               "show": [
-                "05-character/anim-blink"
+                "04-character-anim/dawn/anim-blink"
               ],
               "hide": []
             }
@@ -543,142 +603,10 @@
         },
         "cat": {
           "roi": {
-            "x": 324,
-            "y": 348,
-            "width": 70,
-            "height": 72
-          },
-          "threshold": 10,
-          "padding": 2,
-          "poses": [
-            {
-              "name": "cat-inhale",
-              "show": [
-                "04-cat/desk-sitting/anim-inhale"
-              ],
-              "hide": [
-                "04-cat/desk-sitting/rest"
-              ]
-            },
-            {
-              "name": "cat-exhale",
-              "show": [
-                "04-cat/desk-sitting/anim-exhale"
-              ],
-              "hide": [
-                "04-cat/desk-sitting/rest"
-              ]
-            }
-          ]
-        }
-      },
-      "meta": {
-        "title": "The window seat — Autumn Dawn",
-        "desc": "A bearded programmer in a rust sweater types at a walnut desk by warm lamplight as a misty peach-and-lavender sunrise breaks over the mountain town and a tuxedo cat sits on the desk watching birds glide past the window.",
-        "steamEnabled": true,
-        "ambient": [
-          "birds",
-          "leaves"
-        ],
-        "monitorMatrix": "matrix(.29 -.035 0 .85 1060 376)",
-        "steamOrigin": {
-          "x": 1076,
-          "y": 535
-        },
-        "glassClipPath": "M387 32L463 33L548 44L548 207L300 207L300 40Z M281 42L286 42L286 207L63 207L63 173L67 160L82 136L102 116L132 95L177 73L222 57Z M562 49L597 57L655 79L713 116L731 135L746 157L754 182L754 207L562 207Z M63 220L286 220L286 417L193 418L215 414L210 407L199 403L172 404L149 413L140 413L140 393L136 383L139 371L136 368L104 383L90 400L84 418L70 416L65 409L65 388L79 378L79 372L69 372L69 367L63 364Z M300 220L548 220L548 418L470 418L467 412L457 412L457 371L450 350L442 366L436 364L426 351L421 350L420 360L421 354L425 354L425 364L413 364L411 360L409 364L400 364L397 370L404 372L403 380L387 378L387 374L392 371L380 375L380 391L387 389L389 397L384 397L384 393L380 396L379 418L300 418Z M562 220L754 220L754 224L719 224L707 238L748 235L743 243L725 244L713 255L702 256L688 280L685 302L711 351L706 356L704 371L698 376L690 372L644 418L562 418Z M202 367L197 381L199 387L205 385L209 374L206 367Z M403 399L412 401L412 413L391 408L391 404L400 404Z M399 413L403 413L403 417L399 417Z M193 432L286 432L286 475L235 476L227 466L202 454L178 455L161 463L153 463L152 467L143 467L143 462L166 437L189 436L199 440L199 437L193 437Z M300 432L367 432L367 476L300 476Z M470 432L548 432L548 476L465 476L470 457Z M562 432L628 432L623 438L615 438L615 476L562 476Z M372 438L383 438L383 442L376 458L368 459Z M90 449L98 451L99 463L90 463Z M137 467L143 467L140 476L125 476Z"
-      }
-    },
-    "autumn-day": {
-      "season": "autumn",
-      "timeOfDay": "day",
-      "show": [
-        "01-sky-view/autumn-day",
-        "02-room-shell/room-wall-and-floor",
-        "02-room-shell/window-frame-and-sill",
-        "03-midground-furniture/armchair",
-        "03-midground-furniture/desk-and-credenza",
-        "03-midground-furniture/desk-props",
-        "05-character/chair-and-body",
-        "05-character/hands-rest",
-        "06-foreground-desk/desk-contact-shadow",
-        "06-foreground-desk/desk-front-wing",
-        "04-cat/chair-sleeping/rest",
-        "07-lighting/day"
-      ],
-      "animations": {
-        "fingers": {
-          "roi": {
-            "x": 590,
-            "y": 365,
-            "width": 180,
-            "height": 74
-          },
-          "threshold": 14,
-          "padding": 2,
-          "poses": [
-            {
-              "name": "fingers-0",
-              "show": [
-                "05-character/anim-fingers-0"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            },
-            {
-              "name": "fingers-1",
-              "show": [
-                "05-character/anim-fingers-1"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            },
-            {
-              "name": "fingers-2",
-              "show": [
-                "05-character/anim-fingers-2"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            },
-            {
-              "name": "fingers-3",
-              "show": [
-                "05-character/anim-fingers-3"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            }
-          ]
-        },
-        "blink": {
-          "roi": {
-            "x": 595,
-            "y": 222,
-            "width": 28,
-            "height": 24
-          },
-          "threshold": 10,
-          "padding": 1,
-          "poses": [
-            {
-              "name": "blink",
-              "show": [
-                "05-character/anim-blink"
-              ],
-              "hide": []
-            }
-          ]
-        },
-        "cat": {
-          "roi": {
-            "x": 1096,
-            "y": 362,
-            "width": 104,
-            "height": 74
+            "x": 284,
+            "y": 270,
+            "width": 146,
+            "height": 150
           },
           "threshold": 8,
           "padding": 2,
@@ -686,19 +614,134 @@
             {
               "name": "cat-inhale",
               "show": [
-                "04-cat/chair-sleeping/anim-inhale"
+                "03-cat/desk-sitting-dawn/anim-inhale"
               ],
               "hide": [
-                "04-cat/chair-sleeping/rest"
+                "03-cat/desk-sitting-dawn/rest"
               ]
             },
             {
               "name": "cat-exhale",
               "show": [
-                "04-cat/chair-sleeping/anim-exhale"
+                "03-cat/desk-sitting-dawn/anim-exhale"
               ],
               "hide": [
-                "04-cat/chair-sleeping/rest"
+                "03-cat/desk-sitting-dawn/rest"
+              ]
+            }
+          ]
+        }
+      },
+      "meta": {
+        "title": "The window seat — Autumn Dawn",
+        "desc": "A bearded programmer in a rust sweater types at a walnut desk by warm lamplight as a misty peach-and-lavender sunrise breaks over the mountain town and a tuxedo cat sits on the credenza watching birds glide past the window.",
+        "steamEnabled": true,
+        "ambient": [
+          "birds",
+          "leaves"
+        ],
+        "monitorMatrix": "matrix(.28 -.035 0 .85 1096 380)",
+        "steamOrigin": {
+          "x": 1118,
+          "y": 536
+        },
+        "glassClipPath": "M408 42L507 45L553 51L570 58L572 214L568 219L317 219L314 216L314 54L356 46Z M288 57L296 57L300 61L300 215L297 219L77 220L63 216L63 190L73 166L84 149L114 123L147 103L181 87L247 66Z M587 61L614 66L671 84L698 98L738 123L763 148L777 173L783 193L783 216L773 220L586 219L583 215L583 71L585 62Z M414 230L570 232L572 422L569 429L457 430L451 422L450 405L440 376L436 378L430 388L426 388L414 378L414 391L405 396L403 405L397 409L401 422L411 425L412 430L322 430L315 428L314 235L317 231Z M623 230L780 231L783 235L783 244L758 246L750 252L747 259L743 259L743 261L731 268L729 277L730 289L727 290L726 301L730 302L735 321L752 342L754 348L748 351L747 363L739 375L714 400L698 430L665 430L664 425L653 417L644 417L631 422L626 430L590 430L586 428L585 234L587 231Z M67 231L298 232L300 396L297 429L66 429L63 236Z M356 440L409 440L407 459L414 483L317 483L314 479L315 442Z M462 440L568 441L570 444L570 478L565 483L542 483L535 474L519 471L511 475L507 483L492 483L483 457L474 446Z M669 440L694 440L685 479L680 473Z M67 441L296 441L298 444L298 480L296 483L67 483L65 480L65 444Z M587 441L624 441L632 483L586 482L585 445Z"
+      }
+    },
+    "autumn-day": {
+      "season": "autumn",
+      "timeOfDay": "day",
+      "show": [
+        "01-sky-view/autumn-day",
+        "02-relit-interior/autumn-day",
+        "03-cat/chair-sleeping-day/rest"
+      ],
+      "animations": {
+        "fingers": {
+          "roi": {
+            "x": 706,
+            "y": 370,
+            "width": 112,
+            "height": 68
+          },
+          "threshold": 10,
+          "padding": 2,
+          "poses": [
+            {
+              "name": "fingers-0",
+              "show": [
+                "04-character-anim/day/anim-fingers-0"
+              ],
+              "hide": []
+            },
+            {
+              "name": "fingers-1",
+              "show": [
+                "04-character-anim/day/anim-fingers-1"
+              ],
+              "hide": []
+            },
+            {
+              "name": "fingers-2",
+              "show": [
+                "04-character-anim/day/anim-fingers-2"
+              ],
+              "hide": []
+            },
+            {
+              "name": "fingers-3",
+              "show": [
+                "04-character-anim/day/anim-fingers-3"
+              ],
+              "hide": []
+            }
+          ]
+        },
+        "blink": {
+          "roi": {
+            "x": 622,
+            "y": 224,
+            "width": 24,
+            "height": 22
+          },
+          "threshold": 8,
+          "padding": 1,
+          "poses": [
+            {
+              "name": "blink",
+              "show": [
+                "04-character-anim/day/anim-blink"
+              ],
+              "hide": []
+            }
+          ]
+        },
+        "cat": {
+          "roi": {
+            "x": 1012,
+            "y": 382,
+            "width": 168,
+            "height": 104
+          },
+          "threshold": 8,
+          "padding": 2,
+          "poses": [
+            {
+              "name": "cat-inhale",
+              "show": [
+                "03-cat/chair-sleeping-day/anim-inhale"
+              ],
+              "hide": [
+                "03-cat/chair-sleeping-day/rest"
+              ]
+            },
+            {
+              "name": "cat-exhale",
+              "show": [
+                "03-cat/chair-sleeping-day/anim-exhale"
+              ],
+              "hide": [
+                "03-cat/chair-sleeping-day/rest"
               ]
             }
           ]
@@ -712,12 +755,12 @@
           "clouds",
           "leaves"
         ],
-        "monitorMatrix": "matrix(.29 -.035 0 .85 1060 376)",
+        "monitorMatrix": "matrix(.28 -.035 0 .85 1096 380)",
         "steamOrigin": {
-          "x": 1076,
-          "y": 535
+          "x": 1118,
+          "y": 536
         },
-        "glassClipPath": "M387 32L463 33L548 44L548 207L300 207L300 40Z M281 42L286 42L286 207L63 207L63 173L67 160L82 136L102 116L132 95L177 73L222 57Z M562 49L597 57L655 79L713 116L731 135L746 157L754 182L754 207L562 207Z M63 220L286 220L286 417L193 418L215 414L210 407L199 403L172 404L149 413L140 413L140 393L136 383L139 371L136 368L104 383L90 400L84 418L70 416L65 409L65 388L79 378L79 372L69 372L69 367L63 364Z M300 220L548 220L548 418L300 418Z M562 220L754 220L754 224L719 224L707 238L748 235L743 243L725 244L713 255L702 256L688 280L685 302L711 351L706 356L704 371L698 376L690 372L644 418L562 418Z M202 367L197 381L199 387L205 385L209 374L206 367Z M193 432L286 432L286 475L235 476L227 466L202 454L178 455L161 463L153 463L152 467L143 467L143 462L166 437L189 436L199 440L199 437L193 437Z M300 432L548 432L548 476L300 476Z M562 432L628 432L623 438L615 438L615 476L562 476Z M90 449L98 451L99 463L90 463Z M137 467L143 467L140 476L125 476Z"
+        "glassClipPath": "M408 42L507 45L553 51L570 58L572 214L568 219L317 219L314 216L314 54L356 46Z M288 57L296 57L300 61L300 215L297 219L77 220L63 216L63 190L73 166L84 149L114 123L147 103L181 87L247 66Z M587 61L614 66L671 84L698 98L738 123L763 148L777 173L783 193L783 216L773 220L586 219L583 215L583 71L585 62Z M414 230L570 232L572 422L569 429L322 430L315 428L314 235L317 231Z M623 230L780 231L783 235L783 244L758 246L750 252L747 259L743 259L743 261L731 268L729 277L730 289L727 290L726 301L730 302L735 321L752 342L754 348L748 351L747 363L739 375L714 400L698 430L665 430L664 425L653 417L644 417L631 422L626 430L590 430L586 428L585 234L587 231Z M67 231L298 232L300 396L297 429L66 429L63 236Z M356 440L568 441L570 444L570 478L565 483L317 483L314 479L315 442Z M669 440L694 440L685 479L680 473Z M67 441L296 441L298 444L298 480L296 483L67 483L65 480L65 444Z M587 441L624 441L632 483L586 482L585 445Z"
       }
     },
     "autumn-dusk": {
@@ -725,82 +768,64 @@
       "timeOfDay": "dusk",
       "show": [
         "01-sky-view/autumn-dusk",
-        "02-room-shell/room-wall-and-floor",
-        "02-room-shell/window-frame-and-sill",
-        "03-midground-furniture/armchair",
-        "03-midground-furniture/desk-and-credenza",
-        "03-midground-furniture/desk-props",
-        "05-character/chair-and-body",
-        "05-character/hands-rest",
-        "06-foreground-desk/desk-contact-shadow",
-        "06-foreground-desk/desk-front-wing",
-        "03-midground-furniture/lamp-bulb-on",
-        "04-cat/desk-sitting/rest",
-        "07-lighting/dusk"
+        "02-relit-interior/autumn-dusk",
+        "03-cat/desk-sitting-dusk/rest"
       ],
       "animations": {
         "fingers": {
           "roi": {
-            "x": 590,
-            "y": 365,
-            "width": 180,
-            "height": 74
+            "x": 706,
+            "y": 370,
+            "width": 112,
+            "height": 68
           },
-          "threshold": 14,
+          "threshold": 10,
           "padding": 2,
           "poses": [
             {
               "name": "fingers-0",
               "show": [
-                "05-character/anim-fingers-0"
+                "04-character-anim/dusk/anim-fingers-0"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             },
             {
               "name": "fingers-1",
               "show": [
-                "05-character/anim-fingers-1"
+                "04-character-anim/dusk/anim-fingers-1"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             },
             {
               "name": "fingers-2",
               "show": [
-                "05-character/anim-fingers-2"
+                "04-character-anim/dusk/anim-fingers-2"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             },
             {
               "name": "fingers-3",
               "show": [
-                "05-character/anim-fingers-3"
+                "04-character-anim/dusk/anim-fingers-3"
               ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
+              "hide": []
             }
           ]
         },
         "blink": {
           "roi": {
-            "x": 595,
-            "y": 222,
-            "width": 28,
-            "height": 24
+            "x": 622,
+            "y": 224,
+            "width": 24,
+            "height": 22
           },
-          "threshold": 10,
+          "threshold": 8,
           "padding": 1,
           "poses": [
             {
               "name": "blink",
               "show": [
-                "05-character/anim-blink"
+                "04-character-anim/dusk/anim-blink"
               ],
               "hide": []
             }
@@ -808,143 +833,10 @@
         },
         "cat": {
           "roi": {
-            "x": 324,
-            "y": 348,
-            "width": 70,
-            "height": 72
-          },
-          "threshold": 10,
-          "padding": 2,
-          "poses": [
-            {
-              "name": "cat-inhale",
-              "show": [
-                "04-cat/desk-sitting/anim-inhale"
-              ],
-              "hide": [
-                "04-cat/desk-sitting/rest"
-              ]
-            },
-            {
-              "name": "cat-exhale",
-              "show": [
-                "04-cat/desk-sitting/anim-exhale"
-              ],
-              "hide": [
-                "04-cat/desk-sitting/rest"
-              ]
-            }
-          ]
-        }
-      },
-      "meta": {
-        "title": "The window seat — Autumn Dusk",
-        "desc": "A bearded programmer in a rust sweater types at a walnut desk at sunset by warm lamplight while a tuxedo cat sits on the desk watching birds glide past the mountain town and steam rises from a mug.",
-        "steamEnabled": true,
-        "ambient": [
-          "birds",
-          "leaves"
-        ],
-        "monitorMatrix": "matrix(.29 -.035 0 .85 1060 376)",
-        "steamOrigin": {
-          "x": 1076,
-          "y": 535
-        },
-        "glassClipPath": "M387 32L463 33L548 44L548 207L300 207L300 40Z M281 42L286 42L286 207L63 207L63 173L67 160L82 136L102 116L132 95L177 73L222 57Z M562 49L597 57L655 79L713 116L731 135L746 157L754 182L754 207L562 207Z M63 220L286 220L286 417L193 418L215 414L210 407L199 403L172 404L149 413L140 413L140 393L136 383L139 371L136 368L104 383L90 400L84 418L70 416L65 409L65 388L79 378L79 372L69 372L69 367L63 364Z M300 220L548 220L548 418L470 418L467 412L457 412L457 371L450 350L442 366L436 364L426 351L421 350L420 360L421 354L425 354L425 364L413 364L411 360L409 364L400 364L397 370L404 372L403 380L387 378L387 374L392 371L380 375L380 391L387 389L389 397L384 397L384 393L380 396L379 418L300 418Z M562 220L754 220L754 224L719 224L707 238L748 235L743 243L725 244L713 255L702 256L688 280L685 302L711 351L706 356L704 371L698 376L690 372L644 418L562 418Z M202 367L197 381L199 387L205 385L209 374L206 367Z M403 399L412 401L412 413L391 408L391 404L400 404Z M399 413L403 413L403 417L399 417Z M193 432L286 432L286 475L235 476L227 466L202 454L178 455L161 463L153 463L152 467L143 467L143 462L166 437L189 436L199 440L199 437L193 437Z M300 432L367 432L367 476L300 476Z M470 432L548 432L548 476L465 476L470 457Z M562 432L628 432L623 438L615 438L615 476L562 476Z M372 438L383 438L383 442L376 458L368 459Z M90 449L98 451L99 463L90 463Z M137 467L143 467L140 476L125 476Z"
-      }
-    },
-    "autumn-night": {
-      "season": "autumn",
-      "timeOfDay": "night",
-      "show": [
-        "01-sky-view/autumn-night",
-        "02-room-shell/room-wall-and-floor",
-        "02-room-shell/window-frame-and-sill",
-        "03-midground-furniture/armchair",
-        "03-midground-furniture/desk-and-credenza",
-        "03-midground-furniture/desk-props",
-        "05-character/chair-and-body",
-        "05-character/hands-rest",
-        "06-foreground-desk/desk-contact-shadow",
-        "06-foreground-desk/desk-front-wing",
-        "03-midground-furniture/lamp-bulb-on",
-        "04-cat/chair-sleeping/rest",
-        "07-lighting/night"
-      ],
-      "animations": {
-        "fingers": {
-          "roi": {
-            "x": 590,
-            "y": 365,
-            "width": 180,
-            "height": 74
-          },
-          "threshold": 14,
-          "padding": 2,
-          "poses": [
-            {
-              "name": "fingers-0",
-              "show": [
-                "05-character/anim-fingers-0"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            },
-            {
-              "name": "fingers-1",
-              "show": [
-                "05-character/anim-fingers-1"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            },
-            {
-              "name": "fingers-2",
-              "show": [
-                "05-character/anim-fingers-2"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            },
-            {
-              "name": "fingers-3",
-              "show": [
-                "05-character/anim-fingers-3"
-              ],
-              "hide": [
-                "05-character/hands-rest"
-              ]
-            }
-          ]
-        },
-        "blink": {
-          "roi": {
-            "x": 595,
-            "y": 222,
-            "width": 28,
-            "height": 24
-          },
-          "threshold": 10,
-          "padding": 1,
-          "poses": [
-            {
-              "name": "blink",
-              "show": [
-                "05-character/anim-blink"
-              ],
-              "hide": []
-            }
-          ]
-        },
-        "cat": {
-          "roi": {
-            "x": 1096,
-            "y": 362,
-            "width": 104,
-            "height": 74
+            "x": 284,
+            "y": 270,
+            "width": 146,
+            "height": 150
           },
           "threshold": 8,
           "padding": 2,
@@ -952,19 +844,134 @@
             {
               "name": "cat-inhale",
               "show": [
-                "04-cat/chair-sleeping/anim-inhale"
+                "03-cat/desk-sitting-dusk/anim-inhale"
               ],
               "hide": [
-                "04-cat/chair-sleeping/rest"
+                "03-cat/desk-sitting-dusk/rest"
               ]
             },
             {
               "name": "cat-exhale",
               "show": [
-                "04-cat/chair-sleeping/anim-exhale"
+                "03-cat/desk-sitting-dusk/anim-exhale"
               ],
               "hide": [
-                "04-cat/chair-sleeping/rest"
+                "03-cat/desk-sitting-dusk/rest"
+              ]
+            }
+          ]
+        }
+      },
+      "meta": {
+        "title": "The window seat — Autumn Dusk",
+        "desc": "A bearded programmer in a rust sweater types at a walnut desk by warm lamplight as a golden autumn sunset glows over the mountains and a tuxedo cat sits on the credenza watching birds glide past the window.",
+        "steamEnabled": true,
+        "ambient": [
+          "birds",
+          "leaves"
+        ],
+        "monitorMatrix": "matrix(.28 -.035 0 .85 1096 380)",
+        "steamOrigin": {
+          "x": 1118,
+          "y": 536
+        },
+        "glassClipPath": "M408 42L507 45L553 51L570 58L572 214L568 219L317 219L314 216L314 54L356 46Z M288 57L296 57L300 61L300 215L297 219L77 220L63 216L63 190L73 166L84 149L114 123L147 103L181 87L247 66Z M587 61L614 66L671 84L698 98L738 123L763 148L777 173L783 193L783 216L773 220L586 219L583 215L583 71L585 62Z M414 230L570 232L572 422L569 429L457 430L451 422L450 405L440 376L436 378L430 388L426 388L414 378L414 391L405 396L403 405L397 409L401 422L411 425L412 430L322 430L315 428L314 235L317 231Z M623 230L780 231L783 235L783 244L758 246L750 252L747 259L743 259L743 261L731 268L729 277L730 289L727 290L726 301L730 302L735 321L752 342L754 348L748 351L747 363L739 375L714 400L698 430L665 430L664 425L653 417L644 417L631 422L626 430L590 430L586 428L585 234L587 231Z M67 231L298 232L300 396L297 429L66 429L63 236Z M356 440L409 440L407 459L414 483L317 483L314 479L315 442Z M462 440L568 441L570 444L570 478L565 483L542 483L535 474L519 471L511 475L507 483L492 483L483 457L474 446Z M669 440L694 440L685 479L680 473Z M67 441L296 441L298 444L298 480L296 483L67 483L65 480L65 444Z M587 441L624 441L632 483L586 482L585 445Z"
+      }
+    },
+    "autumn-night": {
+      "season": "autumn",
+      "timeOfDay": "night",
+      "show": [
+        "01-sky-view/autumn-night",
+        "02-relit-interior/autumn-night",
+        "03-cat/chair-sleeping-night/rest"
+      ],
+      "animations": {
+        "fingers": {
+          "roi": {
+            "x": 706,
+            "y": 370,
+            "width": 112,
+            "height": 68
+          },
+          "threshold": 10,
+          "padding": 2,
+          "poses": [
+            {
+              "name": "fingers-0",
+              "show": [
+                "04-character-anim/night/anim-fingers-0"
+              ],
+              "hide": []
+            },
+            {
+              "name": "fingers-1",
+              "show": [
+                "04-character-anim/night/anim-fingers-1"
+              ],
+              "hide": []
+            },
+            {
+              "name": "fingers-2",
+              "show": [
+                "04-character-anim/night/anim-fingers-2"
+              ],
+              "hide": []
+            },
+            {
+              "name": "fingers-3",
+              "show": [
+                "04-character-anim/night/anim-fingers-3"
+              ],
+              "hide": []
+            }
+          ]
+        },
+        "blink": {
+          "roi": {
+            "x": 622,
+            "y": 224,
+            "width": 24,
+            "height": 22
+          },
+          "threshold": 8,
+          "padding": 1,
+          "poses": [
+            {
+              "name": "blink",
+              "show": [
+                "04-character-anim/night/anim-blink"
+              ],
+              "hide": []
+            }
+          ]
+        },
+        "cat": {
+          "roi": {
+            "x": 1012,
+            "y": 382,
+            "width": 168,
+            "height": 104
+          },
+          "threshold": 8,
+          "padding": 2,
+          "poses": [
+            {
+              "name": "cat-inhale",
+              "show": [
+                "03-cat/chair-sleeping-night/anim-inhale"
+              ],
+              "hide": [
+                "03-cat/chair-sleeping-night/rest"
+              ]
+            },
+            {
+              "name": "cat-exhale",
+              "show": [
+                "03-cat/chair-sleeping-night/anim-exhale"
+              ],
+              "hide": [
+                "03-cat/chair-sleeping-night/rest"
               ]
             }
           ]
@@ -972,17 +979,17 @@
       },
       "meta": {
         "title": "The window seat — Autumn Night",
-        "desc": "A bearded programmer in a rust sweater types by warm desk lamplight at night while a tuxedo cat sleeps on a cognac armchair and stars twinkle over the lit mountain town.",
+        "desc": "A bearded programmer in a rust sweater types at a walnut desk by warm lamplight under a starry autumn night sky while town windows glow outside and a tuxedo cat sleeps on a cognac armchair.",
         "steamEnabled": true,
         "ambient": [
           "stars"
         ],
-        "monitorMatrix": "matrix(.29 -.035 0 .85 1060 376)",
+        "monitorMatrix": "matrix(.28 -.035 0 .85 1096 380)",
         "steamOrigin": {
-          "x": 1076,
-          "y": 535
+          "x": 1118,
+          "y": 536
         },
-        "glassClipPath": "M387 32L463 33L548 44L548 207L300 207L300 40Z M281 42L286 42L286 207L63 207L63 173L67 160L82 136L102 116L132 95L177 73L222 57Z M562 49L597 57L655 79L713 116L731 135L746 157L754 182L754 207L562 207Z M63 220L286 220L286 417L193 418L215 414L210 407L199 403L172 404L149 413L140 413L140 393L136 383L139 371L136 368L104 383L90 400L84 418L70 416L65 409L65 388L79 378L79 372L69 372L69 367L63 364Z M300 220L548 220L548 418L300 418Z M562 220L754 220L754 224L719 224L707 238L748 235L743 243L725 244L713 255L702 256L688 280L685 302L711 351L706 356L704 371L698 376L690 372L644 418L562 418Z M202 367L197 381L199 387L205 385L209 374L206 367Z M193 432L286 432L286 475L235 476L227 466L202 454L178 455L161 463L153 463L152 467L143 467L143 462L166 437L189 436L199 440L199 437L193 437Z M300 432L548 432L548 476L300 476Z M562 432L628 432L623 438L615 438L615 476L562 476Z M90 449L98 451L99 463L90 463Z M137 467L143 467L140 476L125 476Z"
+        "glassClipPath": "M408 42L507 45L553 51L570 58L572 214L568 219L317 219L314 216L314 54L356 46Z M288 57L296 57L300 61L300 215L297 219L77 220L63 216L63 190L73 166L84 149L114 123L147 103L181 87L247 66Z M587 61L614 66L671 84L698 98L738 123L763 148L777 173L783 193L783 216L773 220L586 219L583 215L583 71L585 62Z M414 230L570 232L572 422L569 429L322 430L315 428L314 235L317 231Z M623 230L780 231L783 235L783 244L758 246L750 252L747 259L743 259L743 261L731 268L729 277L730 289L727 290L726 301L730 302L735 321L752 342L754 348L748 351L747 363L739 375L714 400L698 430L665 430L664 425L653 417L644 417L631 422L626 430L590 430L586 428L585 234L587 231Z M67 231L298 232L300 396L297 429L66 429L63 236Z M356 440L568 441L570 444L570 478L565 483L317 483L314 479L315 442Z M669 440L694 440L685 479L680 473Z M67 441L296 441L298 444L298 480L296 483L67 483L65 480L65 444Z M587 441L624 441L632 483L586 482L585 445Z"
       }
     }
   }

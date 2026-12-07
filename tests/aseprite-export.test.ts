@@ -418,41 +418,33 @@ describe("aseprite assembly and export", () => {
   );
 
   const masterLayersDir = path.resolve("scenes", "master", "layers");
-  it.skipIf(!existsSync(path.join(masterLayersDir, "05-character/hands-rest.png")))(
-    "keeps 03-midground-furniture/desk-props free of resting-hand overlap and keeps 01-sky-view/autumn-dawn free of daytime blue rectangle (Final Fix #1 & #2)",
+  it.skipIf(!existsSync(path.join(masterLayersDir, "02-relit-interior/autumn-dawn.png")))(
+    "keeps 02-relit-interior glass cutouts transparent and 01-sky-view/autumn-dawn free of daytime blue seams",
     async () => {
-      const handsRaw = await sharp(path.join(masterLayersDir, "05-character/hands-rest.png"))
-        .ensureAlpha()
-        .raw()
-        .toBuffer();
-      const propsRaw = await sharp(path.join(masterLayersDir, "03-midground-furniture/desk-props.png"))
-        .ensureAlpha()
-        .raw()
-        .toBuffer();
-      let overlappingHandPixels = 0;
-      for (let i = 0; i < 1344 * 672; i++) {
-        if (handsRaw[i * 4 + 3] > 0 && propsRaw[i * 4 + 3] > 0) {
-          const dr = Math.abs(handsRaw[i * 4] - propsRaw[i * 4]);
-          const dg = Math.abs(handsRaw[i * 4 + 1] - propsRaw[i * 4 + 1]);
-          const db = Math.abs(handsRaw[i * 4 + 2] - propsRaw[i * 4 + 2]);
-          if (dr < 6 && dg < 6 && db < 6) {
-            overlappingHandPixels++;
-          }
-        }
+      for (const tod of ["dawn", "day", "dusk", "night"] as const) {
+        const interiorRaw = await sharp(
+          path.join(masterLayersDir, `02-relit-interior/autumn-${tod}.png`)
+        )
+          .ensureAlpha()
+          .raw()
+          .toBuffer();
+        // Center of middle glass pane (320, 100) must stay transparent so 01-sky-view shows through
+        expect(interiorRaw[(100 * 1344 + 320) * 4 + 3]).toBe(0);
+        // Center of newly unobstructed left glass pane (120, 260) must also stay transparent
+        expect(interiorRaw[(260 * 1344 + 120) * 4 + 3]).toBe(0);
       }
-      expect(overlappingHandPixels).toBe(0);
 
       const dawnSky = await sharp(path.join(masterLayersDir, "01-sky-view/autumn-dawn.png"))
         .ensureAlpha()
         .raw()
         .toBuffer();
-      // Verify no bright daytime blue rectangle sits above/behind the sitting cat at (315, 255)
-      const idxCat = (255 * 1344 + 315) * 4;
-      const idxAdj = (255 * 1344 + 255) * 4;
-      const blueExcess = dawnSky[idxCat + 2] - dawnSky[idxCat];
+      // Verify smooth misty dawn sky in the open upper window panes with no daytime-blue seam
+      const idxA = (80 * 1344 + 315) * 4;
+      const idxB = (80 * 1344 + 255) * 4;
+      const blueExcess = dawnSky[idxA + 2] - dawnSky[idxA];
       expect(blueExcess).toBeLessThan(45);
       const hueJump = Math.abs(
-        (dawnSky[idxCat + 2] - dawnSky[idxCat]) - (dawnSky[idxAdj + 2] - dawnSky[idxAdj])
+        (dawnSky[idxA + 2] - dawnSky[idxA]) - (dawnSky[idxB + 2] - dawnSky[idxB])
       );
       expect(hueJump).toBeLessThan(20);
     }

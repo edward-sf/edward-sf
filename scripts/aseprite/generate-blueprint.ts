@@ -8,45 +8,45 @@ export const BLUEPRINT = {
   height: 672,
   // Single back-wall plane: symmetric left & right window jambs meeting ONE continuous bottom sill
   window: {
-    leftJambOuterX: 16,
-    leftJambInnerX: 54,
-    rightJambInnerX: 584,
-    rightJambOuterX: 622,
-    archTopY: 16,
-    archSpringY: 164,
-    sillTopY: 350,
-    sillBottomY: 368,
+    leftJambOuterX: 0,
+    leftJambInnerX: 46,
+    rightJambInnerX: 582,
+    rightJambOuterX: 644,
+    archTopY: 22,
+    archSpringY: 162,
+    sillTopY: 356,
+    sillBottomY: 374,
     mullionV1X: 224,
-    mullionV2X: 414,
-    mullionH1Y: 164,
+    mullionV2X: 422,
+    mullionH1Y: 162,
     mullionH2Y: 318,
-    mullionThickness: 10,
+    mullionThickness: 12,
   },
   credenza: {
     x0: 0,
     x1: 560,
-    topY: 368,
-    frontLipBottomY: 408,
+    topY: 374,
+    frontLipBottomY: 414,
   },
   desk: {
-    backTopY: 368,
-    frontWingX0: 632,
-    frontWingX1: 936,
-    frontWingTopY: 416,
-    frontWingApronBottomY: 444,
-    frontLeftLegX0: 642,
-    frontLeftLegX1: 662,
-    frontRightLegX0: 896,
-    frontRightLegX1: 916,
-    backRightLegX0: 852,
-    backRightLegX1: 868,
+    backTopY: 374,
+    frontWingX0: 648,
+    frontWingX1: 966,
+    frontWingTopY: 430,
+    frontWingApronBottomY: 454,
+    frontLeftLegX0: 668,
+    frontLeftLegX1: 688,
+    frontRightLegX0: 938,
+    frontRightLegX1: 958,
+    backRightLegX0: 896,
+    backRightLegX1: 912,
     backRightLegBottomY: 590,
   },
   stationaryKeyboard: [
-    { x: 734, y: 392 },
-    { x: 814, y: 392 },
-    { x: 830, y: 422 },
-    { x: 742, y: 422 },
+    { x: 716, y: 386 },
+    { x: 798, y: 386 },
+    { x: 814, y: 424 },
+    { x: 724, y: 424 },
   ],
 } as const;
 
@@ -84,17 +84,16 @@ export function buildBlueprintSvg(): string {
   <rect x="1075" y="96" width="106" height="52" fill="#82563a"/>
   <rect x="1205" y="70" width="110" height="78" fill="#55704a"/>
 
-  <!-- 03 Left built-in credenza (in front of window sill) + potted plant + sill books -->
-  <polygon points="0,${credenza.topY} ${credenza.x1},${credenza.topY} ${credenza.x1},${credenza.frontLipBottomY} 0,${credenza.frontLipBottomY}" fill="#a86336" stroke="#2d150b" stroke-width="2"/>
-  <rect x="0" y="${credenza.frontLipBottomY}" width="420" height="218" fill="#5b331d" stroke="#2d150b" stroke-width="2"/>
+  <!-- 03 Left built-in credenza + seamless continuous desk top (in front of window sill) -->
+  <polygon points="0,${credenza.topY} 900,${desk.backTopY} ${desk.frontWingX1},${desk.frontWingTopY} ${desk.frontWingX0},${desk.frontWingTopY} ${desk.frontWingX0},${credenza.frontLipBottomY} 0,${credenza.frontLipBottomY}" fill="#a86336" stroke="#2d150b" stroke-width="2"/>
+  <rect x="0" y="${credenza.frontLipBottomY}" width="400" height="210" fill="#5b331d" stroke="#2d150b" stroke-width="2"/>
   <!-- Plant pot & leaves overlapping left jamb & sill -->
   <ellipse cx="98" cy="312" rx="74" ry="52" fill="#4f7c3c" opacity="0.75"/>
   <rect x="64" y="370" width="68" height="62" rx="8" fill="#b85d38"/>
   <!-- Stacked books -->
   <rect x="200" y="370" width="84" height="24" fill="#5c6c4e"/>
 
-  <!-- 03 Main walnut desk back surface + open back-right leg (NO stretchers) -->
-  <polygon points="560,${desk.backTopY} 900,${desk.backTopY} ${desk.frontWingX1},${desk.frontWingTopY} ${desk.frontWingX0},${desk.frontWingTopY}" fill="#b36d39" stroke="#2d150b" stroke-width="2"/>
+  <!-- 03 Main walnut desk open back-right leg (NO stretchers) -->
   <rect x="${desk.backRightLegX0}" y="${desk.frontWingApronBottomY}" width="${desk.backRightLegX1 - desk.backRightLegX0}" height="${desk.backRightLegBottomY - desk.frontWingApronBottomY}" fill="#6e3c1f" stroke="#2d150b" stroke-width="2"/>
 
   <!-- 03 Desk props: lamp, keyboard, mouse, monitor, mug -->

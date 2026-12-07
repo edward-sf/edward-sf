@@ -1,8 +1,34 @@
 {
   "title": "The window seat — Autumn Night",
-  "desc": "A bearded programmer in a rust sweater types by warm desk lamplight at night while a tuxedo cat sleeps on a cognac armchair and stars twinkle over the lit mountain town.",
+  "desc": "A bearded programmer in a rust sweater types at a walnut desk by warm lamplight under a starry autumn night sky while town windows glow outside and a tuxedo cat sleeps on a cognac armchair.",
   "steamEnabled": true,
   "ambient": [
     "stars"
-  ]
+  ],
+  "glassClipPath": "M408 42L507 45L553 51L570 58L572 214L568 219L317 219L314 216L314 54L356 46Z M288 57L296 57L300 61L300 215L297 219L77 220L63 216L63 190L73 166L84 149L114 123L147 103L181 87L247 66Z M587 61L614 66L671 84L698 98L738 123L763 148L777 173L783 193L783 216L773 220L586 219L583 215L583 71L585 62Z M414 230L570 232L572 422L569 429L322 430L315 428L314 235L317 231Z M623 230L780 231L783 235L783 244L758 246L750 252L747 259L743 259L743 261L731 268L729 277L730 289L727 290L726 301L730 302L735 321L752 342L754 348L748 351L747 363L739 375L714 400L698 430L665 430L664 425L653 417L644 417L631 422L626 430L590 430L586 428L585 234L587 231Z M67 231L298 232L300 396L297 429L66 429L63 236Z M356 440L568 441L570 444L570 478L565 483L317 483L314 479L315 442Z M669 440L694 440L685 479L680 473Z M67 441L296 441L298 444L298 480L296 483L67 483L65 480L65 444Z M587 441L624 441L632 483L586 482L585 445Z",
+  "monitorMatrix": "matrix(.28 -.035 0 .85 1096 380)",
+  "steamOrigin": {
+    "x": 1118,
+    "y": 536
+  },
+  "patches": {
+    "fingers": {
+      "x": 722,
+      "y": 375,
+      "width": 58,
+      "height": 50
+    },
+    "blink": {
+      "x": 630,
+      "y": 231,
+      "width": 10,
+      "height": 10
+    },
+    "cat": {
+      "x": 1071,
+      "y": 397,
+      "width": 90,
+      "height": 66
+    }
+  }
 }
