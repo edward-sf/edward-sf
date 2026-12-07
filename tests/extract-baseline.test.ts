@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { extractBaseline, isStationaryKeyboardPixel } from "../scripts/extract-baseline.js";
+import { isPointInPolygons, loadMasterManifest } from "../scripts/aseprite-manifest.js";
 import type { Registry, SceneMeta } from "../src/types.js";
 
 const TINY_PNG_B64 =
@@ -96,8 +97,18 @@ describe("extractBaseline", () => {
     }
   );
 
-  it("keeps stationary keyboard keycaps and front bezel transparent across all baseline fingers-0..3 patches", async () => {
-    for (const scene of ["autumn-dusk", "autumn-night"]) {
+  it("keeps stationary keyboard keycaps and front bezel transparent across all autumn fingers-0..3 patches", async () => {
+    const manifestPath = path.resolve("scenes", "master", "manifest.json");
+    const masterManifest = existsSync(manifestPath)
+      ? await loadMasterManifest(manifestPath)
+      : null;
+
+    for (const scene of ["autumn-dawn", "autumn-day", "autumn-dusk", "autumn-night"]) {
+      const meta = JSON.parse(
+        await readFile(path.resolve("scenes", "bases", scene, "meta.json"), "utf8")
+      ) as SceneMeta;
+      const fingersRect = meta.patches?.fingers;
+
       for (let i = 0; i < 4; i++) {
         const patchPath = path.resolve("scenes", "bases", scene, `fingers-${i}.png`);
         const { data, info } = await sharp(patchPath)
@@ -109,8 +120,24 @@ describe("extractBaseline", () => {
         for (let py = 0; py < info.height; py++) {
           for (let px = 0; px < info.width; px++) {
             const alpha = data[(py * info.width + px) * 4 + 3];
-            if (alpha > 0 && isStationaryKeyboardPixel(px, py)) {
-              opaqueKeyboardPixels++;
+            if (alpha === 0) continue;
+
+            if (masterManifest && fingersRect) {
+              if (
+                isPointInPolygons(
+                  fingersRect.x + px + 0.5,
+                  fingersRect.y + py + 0.5,
+                  masterManifest.stationaryKeyboard
+                )
+              ) {
+                opaqueKeyboardPixels++;
+              }
+            } else {
+              const normPx = Math.floor((px * 165) / info.width);
+              const normPy = Math.floor((py * 66) / info.height);
+              if (isStationaryKeyboardPixel(normPx, normPy)) {
+                opaqueKeyboardPixels++;
+              }
             }
           }
         }
