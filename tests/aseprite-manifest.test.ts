@@ -111,6 +111,24 @@ describe("aseprite-manifest", () => {
     expect(() => validateMasterManifest(badCanvas)).toThrow(/1344x672/);
   });
 
+  it("rejects mismatched layer path hierarchy, slash in layer name, and missing required scene meta fields (Final Fix #3)", () => {
+    const badPath = makeValidManifest();
+    badPath.layers[0].children![0].path = "wrong-parent/hands-rest";
+    expect(() => validateMasterManifest(badPath)).toThrow(/path mismatch|expected "05-character\/hands-rest"/i);
+
+    const slashName = makeValidManifest();
+    slashName.layers[0].children![0].name = "hands/rest";
+    expect(() => validateMasterManifest(slashName)).toThrow(/must not contain "\/"/i);
+
+    const badMeta = makeValidManifest();
+    (badMeta.scenes["autumn-dawn"].meta as Record<string, unknown>).glassClipPath = "";
+    expect(() => validateMasterManifest(badMeta)).toThrow(/glassClipPath/i);
+
+    const missingMonitor = makeValidManifest();
+    delete (missingMonitor.scenes["autumn-dawn"].meta as Record<string, unknown>).monitorMatrix;
+    expect(() => validateMasterManifest(missingMonitor)).toThrow(/monitorMatrix/i);
+  });
+
   it("masks only canvas-space stationaryKeyboard pixels while preserving fingertips outside the polygon (Review Focus #4)", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "kb-mask-"));
     const pngPath = path.join(dir, "fingers-0.png");

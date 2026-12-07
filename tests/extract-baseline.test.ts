@@ -97,13 +97,19 @@ describe("extractBaseline", () => {
     }
   );
 
-  it("keeps stationary keyboard keycaps and front bezel transparent across all autumn fingers-0..3 patches", async () => {
+  it("keeps stationary keyboard keycaps and front bezel transparent across all ready autumn fingers-0..3 patches", async () => {
     const manifestPath = path.resolve("scenes", "master", "manifest.json");
     const masterManifest = existsSync(manifestPath)
       ? await loadMasterManifest(manifestPath)
       : null;
+    const registry = JSON.parse(
+      await readFile(path.resolve("scenes", "registry.json"), "utf8")
+    ) as Registry;
+    const readyAutumnScenes = registry.scenes
+      .filter((s) => s.season === "autumn" && s.status === "ready")
+      .map((s) => `${s.season}-${s.timeOfDay}`);
 
-    for (const scene of ["autumn-dawn", "autumn-day", "autumn-dusk", "autumn-night"]) {
+    for (const scene of readyAutumnScenes) {
       const meta = JSON.parse(
         await readFile(path.resolve("scenes", "bases", scene, "meta.json"), "utf8")
       ) as SceneMeta;

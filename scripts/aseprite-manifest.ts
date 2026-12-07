@@ -115,7 +115,7 @@ function assertRect(value: unknown, label: string): void {
   }
 }
 
-function validateLayerTree(nodes: unknown, seen: Set<string>): void {
+function validateLayerTree(nodes: unknown, seen: Set<string>, parentPath = ""): void {
   if (!Array.isArray(nodes)) {
     throw new Error("Master manifest layers must be an array");
   }
@@ -127,8 +127,17 @@ function validateLayerTree(nodes: unknown, seen: Set<string>): void {
     if (typeof node.name !== "string" || !node.name.trim()) {
       throw new Error("Layer node missing non-empty name");
     }
+    if (node.name.includes("/")) {
+      throw new Error(`Layer name "${node.name}" must not contain "/"`);
+    }
     if (typeof node.path !== "string" || !node.path.trim()) {
       throw new Error(`Layer node "${node.name}" missing non-empty path`);
+    }
+    const expectedPath = parentPath ? `${parentPath}/${node.name}` : node.name;
+    if (node.path !== expectedPath) {
+      throw new Error(
+        `Layer path mismatch for "${node.name}": got "${node.path}", expected "${expectedPath}"`
+      );
     }
     if (seen.has(node.path)) {
       throw new Error(`Duplicate layer path in master manifest: "${node.path}"`);
@@ -155,7 +164,7 @@ function validateLayerTree(nodes: unknown, seen: Set<string>): void {
         throw new Error(`Leaf layer "${node.path}" missing file path`);
       }
     } else if (node.children !== undefined) {
-      validateLayerTree(node.children, seen);
+      validateLayerTree(node.children, seen, node.path);
     }
   }
 }
@@ -259,6 +268,24 @@ export function validateMasterManifest(raw: unknown): MasterManifest {
 
     if (!preset.meta || typeof preset.meta !== "object") {
       throw new Error(`Scene preset "${sceneKey}" missing meta`);
+    }
+    for (const reqStr of ["title", "desc", "monitorMatrix", "glassClipPath"] as const) {
+      if (typeof preset.meta[reqStr] !== "string" || !preset.meta[reqStr].trim()) {
+        throw new Error(`Scene preset "${sceneKey}" meta.${reqStr} must be a non-empty string`);
+      }
+    }
+    if (typeof preset.meta.steamEnabled !== "boolean") {
+      throw new Error(`Scene preset "${sceneKey}" meta.steamEnabled must be a boolean`);
+    }
+    if (!Array.isArray(preset.meta.ambient)) {
+      throw new Error(`Scene preset "${sceneKey}" meta.ambient must be an array`);
+    }
+    if (
+      !preset.meta.steamOrigin ||
+      !Number.isFinite(preset.meta.steamOrigin.x) ||
+      !Number.isFinite(preset.meta.steamOrigin.y)
+    ) {
+      throw new Error(`Scene preset "${sceneKey}" meta.steamOrigin must have finite x/y`);
     }
   }
 

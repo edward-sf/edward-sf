@@ -378,6 +378,83 @@ describe("aseprite assembly and export", () => {
       expect(fRaw.data[newIdx + 3]).toBe(255);
       expect(fRaw.data[newIdx]).toBeGreaterThanOrEqual(95);
       expect(fRaw.data[newIdx]).toBeLessThanOrEqual(125); // 220 * 128/255 ≈ 110
+
+      // 3. Targeted --layer update replaces only 01-bg without clobbering other layers, and --scene filters export (Final Fix #4)
+      await writeSolidPng(path.join(layersDir, "bg.png"), 1344, 672, [200, 120, 140, 255]);
+      await assembleAseprite({
+        manifestPath,
+        outputPath: asePath,
+        layerPath: "01-bg",
+        asepriteBin: bin,
+      });
+      const filtered = await exportAseprite({
+        manifestPath,
+        asepritePath: asePath,
+        basesDir,
+        scene: "autumn-dawn",
+        asepriteBin: bin,
+      });
+      expect(filtered).toEqual(["autumn-dawn"]);
+      const updatedStudio = await sharp(
+        await readFile(path.join(basesDir, "autumn-dawn/studio.webp"))
+      )
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const updatedBgR = updatedStudio.data[(10 * 1344 + 10) * 4];
+      expect(updatedBgR).toBeGreaterThanOrEqual(90);
+      expect(updatedBgR).toBeLessThanOrEqual(112);
+
+      await expect(
+        exportAseprite({
+          manifestPath,
+          asepritePath: asePath,
+          basesDir,
+          scene: "nonexistent-scene",
+          asepriteBin: bin,
+        })
+      ).rejects.toThrow(/nonexistent-scene/);
+    }
+  );
+
+  const masterLayersDir = path.resolve("scenes", "master", "layers");
+  it.skipIf(!existsSync(path.join(masterLayersDir, "05-character/hands-rest.png")))(
+    "keeps 03-midground-furniture/desk-props free of resting-hand overlap and keeps 01-sky-view/autumn-dawn free of daytime blue rectangle (Final Fix #1 & #2)",
+    async () => {
+      const handsRaw = await sharp(path.join(masterLayersDir, "05-character/hands-rest.png"))
+        .ensureAlpha()
+        .raw()
+        .toBuffer();
+      const propsRaw = await sharp(path.join(masterLayersDir, "03-midground-furniture/desk-props.png"))
+        .ensureAlpha()
+        .raw()
+        .toBuffer();
+      let overlappingHandPixels = 0;
+      for (let i = 0; i < 1344 * 672; i++) {
+        if (handsRaw[i * 4 + 3] > 0 && propsRaw[i * 4 + 3] > 0) {
+          const dr = Math.abs(handsRaw[i * 4] - propsRaw[i * 4]);
+          const dg = Math.abs(handsRaw[i * 4 + 1] - propsRaw[i * 4 + 1]);
+          const db = Math.abs(handsRaw[i * 4 + 2] - propsRaw[i * 4 + 2]);
+          if (dr < 6 && dg < 6 && db < 6) {
+            overlappingHandPixels++;
+          }
+        }
+      }
+      expect(overlappingHandPixels).toBe(0);
+
+      const dawnSky = await sharp(path.join(masterLayersDir, "01-sky-view/autumn-dawn.png"))
+        .ensureAlpha()
+        .raw()
+        .toBuffer();
+      // Verify no bright daytime blue rectangle sits above/behind the sitting cat at (315, 255)
+      const idxCat = (255 * 1344 + 315) * 4;
+      const idxAdj = (255 * 1344 + 255) * 4;
+      const blueExcess = dawnSky[idxCat + 2] - dawnSky[idxCat];
+      expect(blueExcess).toBeLessThan(45);
+      const hueJump = Math.abs(
+        (dawnSky[idxCat + 2] - dawnSky[idxCat]) - (dawnSky[idxAdj + 2] - dawnSky[idxAdj])
+      );
+      expect(hueJump).toBeLessThan(20);
     }
   );
 });

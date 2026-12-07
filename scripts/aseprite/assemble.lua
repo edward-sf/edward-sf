@@ -57,13 +57,18 @@ if job.layerPath and job.layerPath ~= "" then
     error("Cannot replace image on group layer: " .. tostring(job.layerPath))
   end
   local img = loadLayerImage(job.layerFile)
-  sprite:newCel(target, 1, img, Point(0, 0))
-  if job.blendMode then
-    target.blendMode = BLEND_MAP[job.blendMode] or BlendMode.NORMAL
-  end
-  if job.opacity ~= nil then
-    target.opacity = job.opacity
-  end
+  app.transaction(function()
+    if target:cel(1) then
+      sprite:deleteCel(target, 1)
+    end
+    sprite:newCel(target, 1, img, Point(0, 0))
+    if job.blendMode then
+      target.blendMode = BLEND_MAP[job.blendMode] or BlendMode.NORMAL
+    end
+    if job.opacity ~= nil then
+      target.opacity = job.opacity
+    end
+  end)
   sprite:saveAs(job.outputPath)
   sprite:close()
   return
