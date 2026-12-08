@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cp, mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildAllScenes, compileScene, MAX_SVG_BYTES } from "../src/compiler.js";
@@ -12,9 +12,30 @@ describe("SVG compiler", () => {
     const registry = JSON.parse(
       await readFile(path.resolve("scenes", "registry.json"), "utf8")
     ) as Registry;
-    const expectedKeys = registry.scenes
-      .filter((s) => s.status === "ready")
-      .map((s) => `${s.season}-${s.timeOfDay}`)
+    const readyScenes = registry.scenes.filter((s) => s.status === "ready");
+    const overlays: OverlayDef[] = [];
+    try {
+      for (const dir of await readdir(path.resolve("scenes", "holidays"))) {
+        try {
+          overlays.push(
+            JSON.parse(
+              await readFile(path.resolve("scenes", "holidays", dir, "overlay.json"), "utf8")
+            ) as OverlayDef
+          );
+        } catch {
+          // ignore non-overlay directories
+        }
+      }
+    } catch {
+      // no holidays dir
+    }
+    const expectedKeys = readyScenes
+      .flatMap((s) => [
+        `${s.season}-${s.timeOfDay}`,
+        ...overlays
+          .filter((o) => o.seasons.includes(s.season))
+          .map((o) => `${s.season}-${s.timeOfDay}-${o.holiday}`),
+      ])
       .sort();
 
     const m1 = await buildAllScenes(path.resolve("scenes"), out1);
