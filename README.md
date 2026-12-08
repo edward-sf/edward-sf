@@ -1,16 +1,21 @@
-## Hi there 👋
+![Edward at his desk](https://edward-desk-scene.edward-psf.workers.dev/desk.svg)
 
-<!--
-**edward-sf/edward-sf** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<br/>
 
-Here are some ideas to get you started:
+<h3 align="center">Hey, I’m Edward</h3>
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<p align="center">
+  I love teaming up with curious, inspiring people to put new technology<br/>
+  to work for the public good.
+</p>
+
+<hr/>
+
+<p align="center">
+  <sub><b>O F F &nbsp; T H E &nbsp; C L O C K</b></sub><br/><br/>
+  Soccer &nbsp;·&nbsp; Reading &nbsp;·&nbsp; Board &amp; video games &nbsp;·&nbsp; Good conversation over cold beer or hot coffee
+</p>
+
+<p align="center">
+  <i>Tell me what you’re passionate about. I love to listen.</i>
+</p>
