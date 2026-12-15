@@ -421,7 +421,7 @@ describe("aseprite assembly and export", () => {
   it.skipIf(!existsSync(path.join(masterLayersDir, "02-relit-interior/autumn-dawn.png")))(
     "keeps 02-relit-interior glass cutouts transparent and 01-sky-view/autumn-dawn free of daytime blue seams",
     async () => {
-      for (const season of ["autumn", "winter"] as const) {
+      for (const season of ["autumn", "winter", "spring"] as const) {
         for (const tod of ["dawn", "day", "dusk", "night"] as const) {
           const interiorPath = path.join(masterLayersDir, `02-relit-interior/${season}-${tod}.png`);
           if (!existsSync(interiorPath)) continue;

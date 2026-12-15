@@ -57,22 +57,22 @@
     {
       "season": "spring",
       "timeOfDay": "dawn",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "spring",
       "timeOfDay": "day",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "spring",
       "timeOfDay": "dusk",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "spring",
       "timeOfDay": "night",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "season": "summer",
